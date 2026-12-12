@@ -1,0 +1,1579 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f5f2">
+<title>Мастерская сувениров · Жетоны и 3D-фигурки по фото</title><meta name="description" content="Создайте жетон или 3D-фигурку по фото. Настройте надпись, выберите одежду и скачайте макет для печати или резки."><style>:root {
+  color-scheme:light;
+  --canvas:#f4f4f1;
+  --surface:#fff;
+  --text:#272a31;
+  --muted:#62686c;
+  --line:#d9dbd8;
+  --well:#f1f2ef;
+  --indigo:#4053ad;
+  --deep:#344695;
+  --tint:#edf0fb;
+  --header:72px;
+  color:var(--text);background:var(--canvas);
+  font:15px/1.45 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+*,*::before,*::after {box-sizing:border-box}
+body,h1,h2,h3,p {margin:0}
+body {min-width:0}
+[hidden] {display:none!important}
+::selection {color:#212b57;background:#dadefa}
+button {font:inherit;color:inherit;cursor:pointer;background:transparent;border:0;padding:0}
+button:disabled {opacity:.46;cursor:default}
+button:focus-visible {outline:3px solid #6579d1;outline-offset:3px}
+button:active:not(:disabled) {touch-action:manipulation}
+button,.choice-art {transition:background-color .15s ease-out,border-color .15s,color .15s}
+.icon-set {position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}
+.icon {display:block;width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.appbar {
+  position:sticky;z-index:5;top:0;height:var(--header);display:flex;align-items:center;
+  justify-content:space-between;gap:12px;padding:0 24px;background:var(--surface);border-bottom:1px solid var(--line);
+}
+.identity,.exports,.action,.section-title,.worktitle,.view-head,.view-head h3,.zoom,.dialog-actions {display:flex;align-items:center}
+.identity {min-width:0;gap:12px}
+.brand-mark {width:39px;height:39px;flex:none}
+.identity h1 {font-size:1.28rem;font-weight:710;line-height:1.12;letter-spacing:-.036em}
+.exports {gap:8px;flex:none}
+.action {
+  min-height:38px;justify-content:center;gap:8px;border:1px solid #cdd0cd;border-radius:8px;background:var(--surface);
+  padding:6px 13px;font-size:.92rem;font-weight:620;white-space:nowrap;line-height:1.25;
+}
+.action .icon {width:17px;height:17px}
+.action:hover:not(:disabled) {background:#f4f5f2;border-color:#aaaead}
+.action.primary {border-color:var(--indigo);color:white;background:var(--indigo)}
+.action.primary:hover:not(:disabled) {background:var(--deep);border-color:var(--deep)}
+.layout {
+  min-height:calc(100svh - var(--header));
+  display:grid;grid-template-columns:256px minmax(0,1fr);
+  grid-template-areas:"catalog workspace";
+  align-items:stretch;
+}
+.catalog {grid-area:catalog;background:var(--surface);padding:22px 16px;min-width:0;border-right:1px solid var(--line)}
+.workspace {grid-area:workspace;min-width:0;padding:28px 24px 24px}
+.section-title,.worktitle,.view-head {justify-content:space-between;gap:10px}
+.section-title h2 {font-size:1.10rem;font-weight:680;letter-spacing:-.025em;line-height:1.2}
+.section-title > .icon {width:17px;height:17px;color:#707674}
+.catalog-intro {margin:10px 0 16px;color:var(--muted);font-size:.875rem;line-height:1.48}
+.catalog-tabs {
+  display:flex;gap:2px;align-items:stretch;padding:3px;border-radius:9px;background:var(--well);
+}
+.catalog-tabs button {
+  flex:1;min-width:0;min-height:33px;padding:4px 3px;color:#50555b;border-radius:7px;
+  font-size:.845rem;line-height:1.2;font-weight:560;
+}
+.catalog-tabs button[aria-selected="true"] {background:white;color:var(--indigo);font-weight:680;box-shadow:0 1px 3px #20252c22}
+.catalog-tabs button:hover:not([aria-selected="true"]):not(:disabled) {color:var(--text);background:#e5e7e2}
+#catalogPanel {min-width:0}
+#panelTitle {margin:19px 0 10px;font-size:.865rem;line-height:1.2;font-weight:640}
+#panelTitle:empty,.catalog-hint:empty,.selection-note:empty {display:none}
+.choices {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:8px;
+  max-height:clamp(264px,44vh,540px);overflow-y:auto;overscroll-behavior:contain;
+  padding:3px;margin:-3px;scroll-padding:4px;scrollbar-color:#b9bdbb transparent;
+}
+.choice {
+  position:relative;display:flex;flex-flow:column nowrap;align-items:stretch;text-align:left;overflow:hidden;
+  min-width:0;border:1px solid var(--line);border-radius:8px;background:white;
+}
+.choice-art {
+  display:grid;place-items:center;min-height:68px;height:72px;width:100%;padding:10px;background:#eeefec;
+  color:#657475;
+}
+.choice-art img,.choice-art svg {display:block;width:100%;height:100%;min-height:0;min-width:0;object-fit:contain}
+.choice-art img {filter:grayscale(.72)}
+.choice-name {display:block;padding:7px 8px 8px;color:#303338;font-size:.835rem;font-weight:620;line-height:1.26;overflow-wrap:anywhere}
+.choice-meta {margin:-5px 8px 8px;color:var(--muted);font:500 .72rem/1.35 ui-monospace,SFMono-Regular,Consolas,monospace}
+.choice:hover:not(:disabled){border-color:#a1a7ad}
+.choice:hover:not(:disabled) .choice-art {background:#e6e9e6}
+.choice[aria-pressed=true] {border-color:var(--indigo);box-shadow:inset 0 0 0 1px var(--indigo)}
+.choice[aria-pressed=true] .choice-art {background:#e8ecf8}
+.choice[aria-pressed=true] .choice-art img {filter:grayscale(.45)}
+.choice[aria-pressed=true]::after {
+  content:"";position:absolute;top:5px;right:5px;width:17px;height:17px;border-radius:50%;
+  background:var(--indigo) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3.3 8.2 2.9 2.7 6.2-6.2' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/13px 13px no-repeat;
+}
+.choice-empty .choice-art {background:#f5f5f2;color:#8a8f8e}
+.choice-empty .choice-art svg {width:22px;height:22px}
+.catalog-hint,.selection-note {font-size:.83rem;color:var(--muted);line-height:1.45}
+.catalog-hint {margin-top:13px}
+.selection-note:not(:empty) {margin-top:12px;background:var(--tint);color:#353f74;padding:9px 10px;border-radius:6px}
+.worktitle {margin:0 0 18px;min-height:38px}
+.worktitle h2 {font-size:1.8rem;line-height:1.15;letter-spacing:-.038em;font-weight:700;overflow-wrap:anywhere}
+.spec {
+  flex:none;background:#e6e8e4;color:#545c5b;border-radius:6px;
+  padding:5px 8px;font:550 .82rem/1.25 ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-numeric:tabular-nums;
+}
+.spec:empty {display:none}
+.views {
+  display:grid;gap:14px;
+  grid-template-columns:minmax(0,1.85fr) minmax(280px,1fr);
+  grid-template-rows:minmax(0,1.12fr) minmax(0,1fr);
+  grid-template-areas:"model drawing" "model illustration";
+  height:clamp(530px,calc(100svh - var(--header) - 114px),880px);
+}
+.model {grid-area:model}
+.drawing {grid-area:drawing}
+.illustration {grid-area:illustration}
+.view {
+  display:grid;grid-template-rows:auto minmax(0,1fr);min-width:0;min-height:0;border:1px solid #cfd2cd;border-radius:12px;background:var(--surface);
+}
+.view-head {height:48px;padding:0 12px;border-bottom:1px solid var(--line);border-radius:12px 12px 0 0}
+.view-head h3 {gap:8px;min-width:0;font-size:.96rem;line-height:1.2;letter-spacing:-.012em;font-weight:650}
+.view-head h3 .icon {width:17px;height:17px;color:#626970}
+.scene,.paper {
+  position:relative;isolation:isolate;display:grid;grid-template:100% / 100%;place-items:center;
+  min-width:0;min-height:0;overflow:hidden;border-radius:0 0 11px 11px;
+}
+.paper {background:white}
+.paper > svg {display:block;width:100%;height:100%;min-height:0}
+#picture {padding:20px}
+.grid {background-color:#fcfcfa;background-image:radial-gradient(#d7dbd6 .8px,transparent 1px);background-size:13px 13px}
+.grid svg#plan {padding:0}
+.angles {
+  position:absolute;bottom:14px;background:#fffffff4;border:1px solid #c7cac5;border-radius:9px;
+  box-shadow:0 2px 6px #232b3620;padding:3px;
+}
+.zoom button,.angles button {border-radius:6px;font-size:.8rem;font-weight:540;line-height:1.22}
+.zoom {gap:1px;border-radius:6px;padding:2px;background:var(--well)}
+.zoom button {height:28px;min-width:27px;display:grid;place-items:center;color:#444d53}
+.zoom button:hover,.angles button:hover {background:#f0f1ee}
+.zoom .icon {width:15px;height:15px}
+#zoomVal {padding:0 3px;min-width:40px;font:.84rem ui-monospace,SFMono-Regular,Consolas,monospace}
+#fit {border-radius:0 6px 6px 0;border-left:1px solid var(--line);margin-left:2px}
+.scene {background:#e4dfd9}
+.scene canvas {width:100%;height:100%;min-width:0;min-height:0;display:block;touch-action:none;cursor:grab}
+.scene canvas:active {cursor:grabbing}
+.scene-info {position:absolute;top:13px;left:13px;right:52px;pointer-events:none;color:#373a38}
+.scene-info span {font:620 .78rem/1.3 ui-monospace,SFMono-Regular,Consolas,monospace}
+.scene-info small {display:block;margin-top:3px;font-size:.76rem;line-height:1.35;color:#474b49}
+.expand {
+  position:absolute;right:10px;top:10px;display:grid;place-items:center;width:34px;height:34px;border-radius:7px;
+  border:1px solid #b3b4ad;background:#ffffffdb;color:#434948;
+}
+.expand:hover {background:white}
+.expand .icon {width:16px;height:16px}
+.scene .angles {
+  left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 20px);
+  display:flex;flex-wrap:wrap;justify-content:center;gap:2px;
+}
+.angles button {min-height:29px;padding:4px 7px;color:#40464c}
+.angles button[aria-pressed="true"] {background:var(--tint);color:var(--deep)}
+.angles #spin {display:inline-flex;align-items:center;justify-content:center;gap:3px}
+#spin .icon {width:13px;height:13px}
+#flatPlate {height:65%;width:75%}
+#badge {position:absolute;bottom:11px;padding:4px 8px;border-radius:5px;background:white;color:#474d52;font-size:.79rem}
+.scene.expanded {position:fixed;inset:0;z-index:20;height:100dvh;width:100vw;border-radius:0}
+body:has(.scene.expanded) {overflow:hidden}
+.scene.expanded .angles {bottom:max(15px,env(safe-area-inset-bottom))}
+#message:empty {display:none}
+#message:not(:empty),.cutnote {border-radius:8px;padding:11px 13px;font-size:.9rem;line-height:1.4}
+#message:not(:empty) {margin-bottom:14px;background:#e9ebe7;color:#464d53}
+#message button {margin-left:8px;font-weight:640;color:var(--indigo);text-decoration:underline;text-underline-offset:2px}
+.cutnote {margin-top:12px;background:#f1e8da;color:#654b28}
+dialog {
+  width:min(440px,calc(100vw - 32px));margin:auto;border:1px solid var(--line);padding:24px;
+  background:var(--surface);border-radius:14px;color:var(--text);box-shadow:0 15px 48px #151b342b;
+}
+dialog::backdrop {background:#1b22365c}
+dialog h2 {font-size:1.18rem;line-height:1.27;letter-spacing:-.02em}
+dialog p {margin:10px 0 20px;font-size:.92rem;color:var(--muted)}
+.dialog-actions {justify-content:flex-end;gap:8px;flex-wrap:wrap}
+@media(min-width:1440px) {
+  .catalog {padding-top:24px}
+  .choices {max-height:calc(100svh - 295px)}
+}
+@media(min-width:1800px) {
+  .layout {grid-template-columns:284px minmax(0,1fr)}
+  .catalog {padding-inline:20px}
+  .workspace {padding-inline:30px}
+  .choice-art {height:83px}
+}
+@media(max-width:1110px) {
+  .layout {grid-template-columns:224px minmax(0,1fr)}
+  .catalog {padding-inline:13px}
+  .workspace {padding-inline:16px}
+  .views {gap:10px}
+  .view-head {padding-inline:9px}
+  .angles button {padding:4px 6px}
+}
+@media(max-width:960px) {
+  .views {
+    height:auto;grid-template-columns:minmax(0,1fr);
+    grid-template-areas:"model" "drawing" "illustration";
+    grid-template-rows:clamp(430px,62svh,600px) 310px 270px;
+  }
+}
+@media(min-width:701px) and (max-width:960px) {
+  .workspace {padding-top:20px}
+}
+@media(max-width:700px) {
+  :root {--header:58px}
+  .appbar {padding-inline:12px;gap:4px}
+  .identity {gap:8px}
+  .identity h1 {font-size:1.03rem;letter-spacing:-.03em}
+  .brand-mark {width:30px;height:30px}
+  .exports {gap:5px}
+  .action {min-height:33px;padding:5px 8px;gap:4px;font-size:.81rem;border-radius:7px}
+  .action .icon {width:15px;height:15px}
+  .action-verb {display:none}
+  .layout {grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;grid-template-areas:"catalog" "workspace"}
+  .catalog {border:0;border-bottom:1px solid var(--line);padding:15px}
+  .catalog-intro {margin:5px 0 10px}
+  .catalog-tabs {max-width:460px}
+  .catalog-tabs button {min-height:33px;font-size:.87rem}
+  #panelTitle {margin:12px 0 8px}
+  .choices {
+    display:grid;grid-auto-flow:column;grid-auto-columns:108px;grid-template-columns:none;align-items:stretch;
+    max-height:none;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;
+    margin-right:-15px;padding-right:15px;scrollbar-width:thin;
+  }
+  .choice {scroll-snap-align:start}
+  .choice-art {height:56px;min-height:56px;padding:7px}
+  .choice-name {padding:5px 6px;font-size:.78rem}
+  .choice-meta {margin:0 6px 5px;font-size:.755rem}
+  .catalog-hint,.selection-note:not(:empty) {margin-top:8px}
+  .workspace {padding:18px 12px}
+  .worktitle {margin-bottom:12px;min-height:30px}
+  .worktitle h2 {font-size:1.36rem}
+  .spec {font-size:.76rem;padding:4px 6px}
+  .views {grid-template-rows:clamp(418px,57svh,510px) 288px 248px;gap:12px}
+  .view-head {height:43px;padding-inline:12px}
+  .expand {width:36px;height:36px}
+  .zoom button,.angles button {min-height:32px}
+}
+@media(max-width:350px) {
+  .identity h1 {max-width:95px;font-size:.94rem}
+  .choice-art {height:50px;min-height:50px}
+  .spec {font-size:.7rem}
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {transition:none!important;scroll-behavior:auto!important}
+}
+
+/* Compatibility comes from the fixed drawing positions. Both groups remain selectable. */
+.choices[data-components="true"] {
+  display:block;
+  max-height:clamp(280px,calc(100svh - 295px),900px);
+  overflow-x:hidden;
+  overflow-y:auto;
+  scrollbar-gutter:stable;
+  scroll-snap-type:none;
+}
+.choice-tiles {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+  min-width:0;
+}
+.choice-clear {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  min-height:33px;
+  margin-bottom:12px;
+  border-radius:7px;
+  background:var(--surface);
+}
+.choice-clear .choice-name {padding:5px 24px;font-weight:560}
+.choice-clear[aria-pressed=true] {background:var(--tint)}
+.choice-clear[aria-pressed=true]::after {top:50%;right:7px;transform:translateY(-50%)}
+.choices [data-compatibility] h4 {
+  display:flex;
+  align-items:baseline;
+  gap:6px;
+  margin:0 0 8px;
+  font-size:.86rem;
+  font-weight:650;
+  line-height:1.35;
+}
+.choice-count {color:var(--muted);font-size:.77rem;font-weight:500;font-variant-numeric:tabular-nums}
+.choices [data-compatibility]+[data-compatibility] {
+  margin-top:17px;
+  padding-top:14px;
+  border-top:1px solid var(--line);
+}
+.choices .group-note {
+  margin:-3px 0 10px;
+  color:var(--muted);
+  font-size:.81rem;
+  line-height:1.4;
+  overflow-wrap:anywhere;
+}
+@media(max-width:700px) {
+  .choices[data-components="true"] {
+    max-height:clamp(200px,30svh,310px);
+    margin-right:-3px;
+    padding-right:3px;
+    scrollbar-gutter:auto;
+  }
+  .choice-clear {min-height:32px;margin-bottom:9px}
+  .choice-tiles {grid-template-columns:repeat(auto-fill,minmax(min(103px,100%),1fr))}
+  .choices[data-grouped="false"][data-components="true"] {max-height:none;overflow:visible}
+  .choices[data-grouped="false"] .choice-tiles {
+    grid-template-columns:none;
+    grid-auto-flow:column;
+    grid-auto-columns:108px;
+    margin:-3px;
+    padding:3px;
+    overflow-x:auto;
+    scroll-snap-type:x proximity;
+    scrollbar-width:thin;
+    scrollbar-color:#b9bdbb transparent;
+  }
+}
+</style>
+<link rel="stylesheet" href="custom-editor.css">
+<link rel="stylesheet" href="photo-editor.css">
+<link rel="stylesheet" href="studio.css">
+</head><body>
+<svg class="icon-set" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 11.6 12 3h7a2 2 0 0 1 2 2v7l-8.6 8.6a1.7 1.7 0 0 1-2.4 0l-7-6.7a1.6 1.6 0 0 1 0-2.3z"/><circle cx="16.5" cy="7.5" r="1.45"/></symbol>
+  <symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m3 18 5-5 3 3 5-6 5 5"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="m4 15 11-11a3 3 0 0 1 4.5 4.5l-11 11L3 21zM13 6l5 5"/></symbol>
+  <symbol id="i-city" viewBox="0 0 24 24"><path d="M2 21h20M4 20V10h6v10M11 20V5h7v15m-4-15V2m0 7h1m0 4h-1m0 4h1"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.1 3.6-7 8-7s8 2.9 8 7"/></symbol>
+  <symbol id="i-catalog" viewBox="0 0 24 24"><path d="M4 4v16m5-14v14m4-16v16m3-15 4 14"/></symbol>
+  <symbol id="i-paper" viewBox="0 0 24 24"><path d="M6 3.5h8l4 4V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1Z"/><path d="M13 3.5V9h5m-10 4h6m-6 3.5h5"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></symbol>
+  <symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 2.8 8.7 5v9.4l-8.7 5-8.7-5V7.8zM3.6 8.1l8.4 4.7 8.4-4.7M12 12.8v9"/></symbol>
+  <symbol id="i-fit" viewBox="0 0 24 24"><path d="M8.5 4.5h-4v4m11-4h4v4m0 7v4h-4m-7 0h-4v-4"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M14.5 4.5h5v5m-15 5v5h5m10-15-6.2 6.2m-8.8 8.8 6.2-6.2"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14m-7-7v14"/></symbol>
+  <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M20 11c0-4-3.1-7.5-7.5-7.5A7.8 7.8 0 0 0 5 8M4 4v5h5m-5 4c0 4 3.2 7.5 7.5 7.5A7.8 7.8 0 0 0 19 16m1 4v-5h-5"/></symbol>
+</svg>
+<header class="appbar">
+  <div class="identity">
+    <svg class="brand-mark" viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="10" fill="#4355b6"/><path d="m8 17 10-10 10 2 2 10-11 11Z" fill="none" stroke="white" stroke-width="1.7"/><path d="m10 22 9 10 13-13" fill="none" stroke="#bac8ff" stroke-width="1.5"/><circle cx="23" cy="14" r="2" fill="white"/></svg>
+    <h1>Мастерская сувениров</h1>
+  </div>
+  <nav class="switcher" aria-label="Изделие">
+    <a href="#tags" id="tagTab" aria-current="page"><svg class="icon"><use href="#i-tag"/></svg>Жетоны</a>
+    <a href="#figures" id="figureTab"><svg class="icon"><use href="#i-cube"/></svg>3D-фигурки</a>
+  </nav>
+  <div class="exports not-ready" id="tagExports" aria-label="Экспорт выбранного жетона">
+    <button id="corel" type="button" class="action custom-export" hidden disabled>CorelDRAW</button>
+    <button id="ai" type="button" class="action custom-export" aria-label="Скачать файл Illustrator AI" hidden disabled>AI</button>
+    <button id="mp4" type="button" class="action custom-export" aria-label="Скачать видео MP4" hidden disabled>MP4</button>
+    <button id="pdf" type="button" class="action" aria-label="Скачать PDF" disabled><svg class="icon" aria-hidden="true"><use href="#i-paper"/></svg><span><span class="action-verb">Скачать </span>PDF</span></button>
+    <button id="dxf" type="button" class="action primary" aria-label="Экспорт DXF" disabled><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span><span class="action-verb">Экспорт </span>DXF</span></button>
+  </div>
+  <div class="exports" id="figureExports" aria-label="Экспорт фигурки" hidden>
+    <button id="savePNG" class="action" disabled title="Снимок текущего ракурса">PNG</button>
+    <button id="saveMF" class="action" disabled title="Модель 3MF с цветом и портретом">3MF</button>
+    <button id="saveSTL" class="action primary" disabled><svg class="icon"><use href="#i-download"/></svg>STL</button>
+  </div>
+</header>
+<main id="tagStudio" class="layout">
+  <aside class="catalog" aria-labelledby="catalogHeading">
+    <div class="section-title"><h2 id="catalogHeading">Каталог</h2><svg class="icon" aria-hidden="true"><use href="#i-catalog"/></svg></div>
+    <div id="tagModes" class="mode-grid" role="group" aria-label="Способ создания жетона" hidden>
+      <button data-mode="photo"><svg class="icon"><use href="#i-photo"/></svg>По фото</button>
+      <button data-mode="compose"><svg class="icon"><use href="#i-city"/></svg>Сюжеты</button>
+      <button data-mode="custom"><svg class="icon"><use href="#i-pen"/></svg>Свой рисунок</button>
+      <button data-mode="catalog"><svg class="icon"><use href="#i-catalog"/></svg>Каталог</button>
+    </div>
+    <div hidden>
+    <button id="photoToggle" class="action photo-toggle" type="button" aria-expanded="false" aria-controls="photoForm" hidden>Макет по фото</button>
+    <button id="composeToggle" class="action compose-toggle" type="button" aria-expanded="false" aria-controls="composeForm" hidden>ИИ-макет</button>
+    <button id="customToggle" class="action custom-toggle" type="button" aria-expanded="false" aria-controls="customForm" hidden>Свой макет</button>
+    </div>
+    <div id="catalogMain">
+    <p class="catalog-intro">Выберите форму и добавьте к ней рисунок, надпись или оба элемента.</p>
+    <div class="catalog-tabs" role="tablist" aria-label="Каталог компонентов">
+      <button id="tab-form" type="button" role="tab" data-tab="form" aria-controls="catalogPanel" aria-selected="true">Форма</button>
+      <button id="tab-art" type="button" role="tab" data-tab="art" aria-controls="catalogPanel" aria-selected="false" tabindex="-1">Рисунок</button>
+      <button id="tab-text" type="button" role="tab" data-tab="text" aria-controls="catalogPanel" aria-selected="false" tabindex="-1">Надпись</button>
+    </div>
+    <section id="catalogPanel" role="tabpanel" aria-labelledby="tab-form">
+      <h3 id="panelTitle"></h3>
+      <div id="choices" class="choices"></div>
+      <p id="catalogHint" class="catalog-hint"></p>
+      <p id="selectionNote" class="selection-note" role="status"></p>
+    </section>
+    </div>
+    <form id="customForm" class="custom-form" hidden>
+
+      <p class="custom-help">Прорезной рисунок и надпись на заготовке 24 × 43 мм.</p>
+      <label class="custom-field" for="customMotif">Мотив</label>
+      <select id="customMotif" name="motif">
+        <option value="star">Звезда из каталога</option>
+        <option value="flower">Цветок из ИИ-изображения</option>
+        <option value="own">Загрузить свой рисунок</option>
+      </select>
+      <div id="customImageControl" hidden>
+        <label class="custom-field" for="customImage">Файл рисунка</label>
+        <input id="customImage" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp">
+        <p class="custom-help">PNG, JPG или WebP. Чёрные области на белом фоне станут прорезями.</p>
+      </div>
+      <div id="customThresholdControl" hidden>
+        <label class="custom-field custom-range" for="customThreshold">Порог трассировки <output id="customThresholdReadout" for="customThreshold">128</output></label>
+        <input id="customThreshold" type="range" min="65" max="195" value="128" step="1">
+      </div>
+      <label class="custom-field custom-range" for="customSize">Размер мотива <output id="customSizeReadout" for="customSize">14,5 мм</output></label>
+      <input id="customSize" type="range" min="9" max="16" value="14.5" step="0.25">
+      <label class="custom-field" for="customTop">Верхняя дуга</label>
+      <input id="customTop" name="top" type="text" spellcheck="false" maxlength="20" value="Россия">
+      <label class="custom-field" for="customBottom">Нижняя дуга</label>
+      <input id="customBottom" name="bottom" type="text" spellcheck="false" maxlength="20" value="Саша">
+      <label class="custom-field" for="customExtra">Дополнительная строка</label>
+      <input id="customExtra" name="extra" type="text" spellcheck="false" maxlength="20" value="+ Маша">
+      <p id="customStatus" class="custom-status" role="status" aria-live="polite"></p>
+    </form>
+    <form id="composeForm" class="custom-form compose-form" hidden>
+
+      <label class="custom-field" for="composeShape">Форма</label>
+      <select id="composeShape" name="shape">
+        <option value="oval">Жетон · 33 × 58 мм</option>
+        <option value="d090">Д.090 · 24 × 43 мм</option>
+      </select>
+      <label class="custom-field" for="composeTheme">Изображение</label>
+      <select id="composeTheme" name="image">
+        <option value="petersburg">Санкт-Петербург</option>
+        <option value="flower">Полевой цветок</option>
+      </select>
+      <label class="custom-field" for="composePhrase">Надпись</label>
+      <input id="composePhrase" name="phrase" type="text" list="composePhrases" maxlength="30" spellcheck="false" required value="Я люблю Россию">
+      <datalist id="composePhrases"><option value="Я люблю Россию"><option value="С любовью"><option value="Северная столица"></datalist>
+      <button id="composeRun" type="submit" class="action primary compose-run">Создать макет</button>
+      <p class="custom-help" id="composeAvailability">Программа объединит готовый рисунок с вашим текстом.</p>
+      <p id="composeStatus" class="custom-status" role="status" aria-live="polite" hidden></p>
+    </form>
+    <form id="photoForm" class="custom-form photo-form" hidden>
+      <label class="custom-field" for="photoShape">Форма жетона</label>
+      <select id="photoShape">
+        <option value="standard">Жетон · 33 × 58 мм</option>
+        <option value="wide">Широкий жетон · 46 × 66 мм</option>
+      </select>
+      <label class="custom-field" for="photoFiles">Фото и картинки</label>
+      <input id="photoFiles" type="file" multiple accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" class="photo-native-file">
+      <button id="photoUpload" type="button" class="action photo-upload"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Добавить фото</button>
+      <div id="photoItems" class="photo-items" aria-label="Загруженные фото"></div>
+      <button id="photoExample" type="button" class="photo-example">Попробовать с двумя портретами</button>
+      <label class="custom-field" for="photoCaption">Общая надпись</label>
+      <input id="photoCaption" type="text" placeholder="Например, Вместе" maxlength="36" autocomplete="off">
+      <button id="photoGenerate" type="submit" class="action primary compose-run">Создать макет с ИИ</button>
+      <p class="custom-help">До 4 фото, каждое до 12 МБ. ИИ выделит силуэты на вашем устройстве и расположит их вместе с текстом.</p>
+      <p id="photoStatus" class="custom-status" role="status" aria-live="polite" hidden></p>
+    </form>
+  </aside>
+  <section class="workspace" aria-label="Рабочая область">
+    <p id="message" role="status">Загружаем каталог…</p>
+    <div id="tagFeedback" class="custom-status" hidden role="status"></div>
+    <section id="photoEmpty" class="samples" hidden aria-labelledby="sampleTitle">
+      <div class="sample-head"><h2 id="sampleTitle">Примеры сувениров</h2><p>Откройте образец или создайте свой макет по фото.</p></div>
+      <div class="sample-list">
+        <button id="openPetersburg" class="sample">
+          <span class="sample-image"><img src="assets/pendant.webp" alt="Серебристый жетон с силуэтом Петербурга и надписью «Я люблю Россию»"></span>
+          <span class="sample-caption"><span><strong>Санкт-Петербург</strong><small>Жетон · 33 × 58 мм</small></span><span class="sample-open">Изменить</span></span>
+        </button>
+        <a href="#figures" class="sample">
+          <span class="sample-image"><img src="assets/figure.webp" alt="Фигурка в терракотовых доспехах на именной подставке"></span>
+          <span class="sample-caption"><span><strong>Терракотовая фигурка</strong><small>3D-печать · 100 мм</small></span><span class="sample-open">Изменить</span></span>
+        </a>
+      </div>
+    </section>
+    <div id="product" hidden>
+      <div class="worktitle"><h2 id="designName"></h2><p id="tagName" class="spec"></p></div>
+      <div class="views">
+        <section class="view model" aria-labelledby="modelHeading">
+          <div class="view-head"><h3 id="modelHeading"><svg class="icon" aria-hidden="true"><use href="#i-cube"/></svg>3D-модель</h3></div>
+          <div class="scene" id="scene">
+            <canvas id="surface" aria-label="Объёмный жетон. Потяните для поворота, прокрутите для увеличения."></canvas>
+            <canvas id="softwareSurface" aria-label="Объёмный жетон. Потяните для поворота." hidden></canvas>
+            <svg id="flatPlate" hidden role="img" aria-label="Плоский вид жетона"></svg>
+            <div class="scene-info"><span id="sceneSpec"></span><small id="gestureHint">Потяните для поворота · колёсико для масштаба</small></div>
+            <button type="button" class="expand" id="expandScene" aria-label="Развернуть 3D-модель" title="Развернуть 3D-модель"><svg class="icon" aria-hidden="true"><use href="#i-expand"/></svg></button>
+            <p id="badge" hidden></p>
+            <div class="angles" role="group" aria-label="Ракурс жетона">
+              <button type="button" id="front" data-view="front">Спереди</button><button type="button" data-view="side">Сбоку</button><button type="button" data-view="top">Сверху</button><button type="button" data-view="bottom">Снизу</button><button type="button" data-view="back">Оборот</button><button type="button" data-view="light">На просвет</button><button type="button" id="spin" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-rotate"/></svg>Вращение</button>
+            </div>
+          </div>
+        </section>
+        <section class="view drawing" aria-labelledby="drawingHeading">
+          <div class="view-head">
+            <h3 id="drawingHeading"><svg class="icon" aria-hidden="true"><use href="#i-fit"/></svg>Чертёж DXF</h3>
+            <div class="zoom" role="group" aria-label="Масштаб чертежа">
+              <button type="button" id="minus" aria-label="Уменьшить"><svg class="icon" aria-hidden="true"><use href="#i-minus"/></svg></button>
+              <button type="button" id="zoomVal" title="Сбросить масштаб" aria-label="Сбросить масштаб">100%</button>
+              <button type="button" id="plus" aria-label="Увеличить"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
+              <button type="button" id="fit" title="Уместить чертёж" aria-label="Уместить чертёж"><svg class="icon" aria-hidden="true"><use href="#i-fit"/></svg></button>
+            </div>
+          </div>
+          <div id="dxfPane" class="paper grid">
+            <svg id="plan" role="img" aria-label="Контуры и габариты жетона в миллиметрах"></svg>
+          </div>
+        </section>
+        <section class="view illustration" aria-labelledby="pictureHeading">
+          <div class="view-head"><h3 id="pictureHeading"><svg class="icon" aria-hidden="true"><use href="#i-paper"/></svg>Рисунок PDF</h3></div>
+          <div id="pdfPane" class="paper"><svg id="picture" role="img" aria-label="Рисунок для PDF в контурах"></svg></div>
+        </section>
+      </div>
+      <p id="cutNote" class="cutnote" hidden></p>
+    </div>
+  </section>
+</main>
+<main class="layout" id="figureStudio" hidden>
+  <aside class="catalog">
+    <div class="section-title"><h2>Параметры фигурки</h2><svg class="icon"><use href="#i-cube"/></svg></div>
+    <form id="figureForm" class="custom-form">
+      <span class="custom-field">Лицо по фотографии</span>
+      <input id="faceFile" aria-label="Портрет" type="file" accept="image/png,image/webp,image/jpeg" hidden>
+      <div class="face-row">
+        <canvas id="faceThumb" width="256" height="256" hidden aria-label="Кадр лица"></canvas>
+        <button id="facePick" type="button" class="action photo-upload"><svg class="icon"><use href="#i-plus"/></svg><span id="facePickText">Загрузить фото</span></button>
+        <button id="faceDelete" type="button" aria-label="Убрать портрет" title="Убрать портрет" hidden>×</button>
+      </div>
+      <div class="face-tools"><button class="photo-example" type="button" id="faceExample">Пример с портретом</button></div>
+      <p class="custom-help" role="status" id="faceStatus">Один человек анфас. JPG, PNG или WebP до 12 МБ. Обработка в браузере.</p>
+      <fieldset><legend>Одежда</legend>
+        <div class="option-set clothes">
+          <label><input type="radio" name="clothes" value="armor" checked><span><svg viewBox="0 0 40 36"><path d="M14 4q6 6 12 0l10 5 2 9-7 2-1 12H10L9 20l-7-2 2-9zM9 10v11m22-11v11M10 19h20m-20 4h20M9 14h22m-15-4v9m8-9v9m-8 4v9m8-9v9M4 13l5 2m22 0 5-2"/></svg>Доспехи</span></label>
+          <label><input type="radio" name="clothes" value="robe"><span><svg viewBox="0 0 40 36"><path d="M14 4l6 3 6-3 9 5 3 13-7 2-2-9 2 17H9l2-17-2 9-7-2L5 9zM14 4l6 9m6-9L15 19m-4 0h18m-18 3h18m-12 0-1 9"/></svg>Халат</span></label>
+          <label><input type="radio" name="clothes" value="suit"><span><svg viewBox="0 0 40 36"><path d="M14 4l6 2 6-2 8 4 2 22-6 1-1-15v16H11V16l-1 15-6-1L6 8zM14 4l6 15 6-15m-14 3l-1 5 9 7 9-7-1-5m-8 12v13m-2-22 2-3 2 3"/></svg>Костюм</span></label>
+        </div>
+      </fieldset>
+      <label class="custom-field" for="hair">Причёска</label>
+      <select id="hair"><option value="knot">Высокий пучок</option><option value="crop">Короткая стрижка</option><option value="long">Волосы до плеч</option></select>
+      <label class="custom-field" for="plinthName">Надпись на подставке</label>
+      <input id="plinthName" type="text" value="Александр" placeholder="Например, С днём рождения!" maxlength="20" autocomplete="off">
+      <label class="custom-field custom-range" for="height">Высота с подставкой <output id="heightOut" for="height">100 мм</output></label>
+      <input id="height" type="range" min="70" max="180" value="100" step="5">
+      <fieldset><legend>Цвет модели</legend><div class="option-set finishes">
+        <label><input type="radio" name="finish" checked value="clay"><span><i></i>Глина</span></label>
+        <label><input type="radio" name="finish" value="stone"><span><i></i>Гипс</span></label>
+        <label><input type="radio" name="finish" value="bronze"><span><i></i>Бронза</span></label>
+      </div></fieldset>
+      <button id="showFigure" type="button" class="action primary">Показать фигурку целиком</button>
+      <p id="figureStatus" class="custom-status" role="status" hidden></p>
+      <button type="button" class="action" id="figureRetry" hidden>Повторить сборку</button>
+    </form>
+  </aside>
+  <section class="workspace figure-space" aria-label="Предпросмотр фигурки">
+    <div class="worktitle"><h2 id="figureLabel">Терракотовая фигурка</h2><span id="figureDims" class="spec"></span></div>
+    <div class="figure-scene">
+      <canvas tabindex="0" id="statue" aria-label="Трёхмерная фигурка. Поверните её мышью, пальцем или клавишами со стрелками."></canvas>
+      <div id="portraitViews" class="float-bar" hidden>
+        <button type="button" id="colored" aria-pressed="true">С фото</button>
+        <button type="button" id="plain" aria-pressed="false">Рельеф</button>
+      </div>
+      <div id="figureZoom" class="float-bar">
+        <button type="button" id="statueMinus" aria-label="Уменьшить фигурку"><svg class="icon"><use href="#i-minus"/></svg></button>
+        <button type="button" data-pose="home" aria-label="Вернуть исходный ракурс"><svg class="icon"><use href="#i-fit"/></svg></button>
+        <button type="button" id="statuePlus" aria-label="Увеличить фигурку"><svg class="icon"><use href="#i-plus"/></svg></button>
+      </div>
+      <span id="figureWait" role="status">Собираем 3D-модель…</span>
+      <div class="float-bar pose-bar" role="group" aria-label="Ракурс фигурки">
+        <button type="button" data-pose="front">Спереди</button>
+        <button type="button" data-pose="side">Сбоку</button>
+        <button type="button" data-pose="back">Сзади</button>
+        <button type="button" data-pose="face" id="facePose">Лицо</button>
+      </div>
+    </div>
+    <p class="figure-help"><strong>Поверните фигурку</strong> мышью или пальцем. По одному фото ИИ восстанавливает черты лица приблизительно.</p>
+    <p class="figure-help"><b>STL</b> сохраняет рельеф без цвета. <b>3MF</b> включает портрет для программ с поддержкой текстур. <b>PNG</b> сохраняет текущий вид.</p>
+  </section>
+</main>
+<dialog id="replaceDialog" aria-labelledby="replaceTitle" aria-describedby="replaceBody">
+  <h2 id="replaceTitle"></h2>
+  <p id="replaceBody"></p>
+  <div class="dialog-actions"><button type="button" class="action" id="replaceCancel">Отмена</button><button type="button" class="action primary" id="replaceConfirm">Заменить</button></div>
+</dialog>
+<script src="vendor/three-0.160.1.min.js"></script>
+<script src="vendor/clipper-6.4.2.js"></script>
+<script>const pdfGlyphs={" ":[317.87,""],"!":[400.88,"150.88 124.02 m 250.0 124.02 l 250.0 0.0 l 150.88 0.0 l h 150.88 729.0 m 250.0 729.0 l 250.0 409.18 l 240.23 234.86 l 161.13 234.86 l 150.88 409.18 l h"],"\"":[459.96,"179.2 729.0 m 179.2 458.01 l 96.19 458.01 l 96.19 729.0 l h 363.77 729.0 m 363.77 458.01 l 280.76 458.01 l 280.76 729.0 l h"],"#":[837.89,"511.23 439.94 m 369.14 439.94 l 328.12 276.86 l 471.19 276.86 l h 437.99 717.77 m 387.21 515.14 l 529.79 515.14 l 581.05 717.77 l 659.18 717.77 l 608.89 515.14 l 761.23 515.14 l 761.23 439.94 l 589.84 439.94 l 549.8 276.86 l 705.08 276.86 l 705.08 202.15 l 530.76 202.15 l 479.98 0.0 l 401.86 0.0 l 452.15 202.15 l 309.08 202.15 l 258.79 0.0 l 180.18 0.0 l 230.96 202.15 l 77.15 202.15 l 77.15 276.86 l 249.02 276.86 l 290.04 439.94 l 132.81 439.94 l 132.81 515.14 l 309.08 515.14 l 358.89 717.77 l h"],"$":[636.23,"337.89 -146.97 m 289.06 -146.97 l 288.57 0.0 l 254.39 0.65 220.21 4.64 186.04 11.96 c 151.86 19.29 117.51 30.27 83.01 44.92 c 83.01 132.81 l 116.21 111.98 149.82 96.27 183.84 85.69 c 217.85 75.11 252.93 69.66 289.06 69.34 c 289.06 291.99 l 217.12 303.71 164.79 323.57 132.08 351.56 c 99.37 379.56 83.01 417.97 83.01 466.8 c 83.01 519.86 100.75 561.69 136.23 592.29 c 171.71 622.88 222.66 640.46 289.06 645.02 c 289.06 759.77 l 337.89 759.77 l 337.89 646.48 l 368.16 645.18 397.46 642.01 425.78 636.96 c 454.1 631.92 481.77 625.0 508.79 616.21 c 508.79 530.76 l 481.77 544.43 454.02 555.01 425.54 562.5 c 397.05 569.99 367.84 574.38 337.89 575.68 c 337.89 367.19 l 411.78 355.79 466.15 335.45 500.98 306.15 c 535.81 276.86 553.22 236.82 553.22 186.04 c 553.22 131.02 534.75 87.65 497.8 55.91 c 460.86 24.17 407.55 5.86 337.89 0.98 c h 289.06 375.98 m 289.06 576.17 l 251.3 571.94 222.49 561.2 202.64 543.95 c 182.78 526.69 172.85 503.74 172.85 475.1 c 172.85 447.1 182.05 425.29 200.44 409.67 c 218.83 394.04 248.37 382.81 289.06 375.98 c h 337.89 282.23 m 337.89 70.8 l 379.23 76.33 410.4 88.05 431.4 105.96 c 452.39 123.86 462.89 147.46 462.89 176.76 c 462.89 205.4 452.88 228.19 432.86 245.12 c 412.84 262.04 381.18 274.41 337.89 282.23 c h"],"%":[950.2,"727.05 320.8 m 698.73 320.8 676.51 308.76 660.4 284.67 c 644.29 260.58 636.23 227.05 636.23 184.08 c 636.23 141.76 644.29 108.48 660.4 84.23 c 676.51 59.98 698.73 47.85 727.05 47.85 c 754.72 47.85 776.61 59.98 792.72 84.23 c 808.84 108.48 816.89 141.76 816.89 184.08 c 816.89 226.73 808.84 260.17 792.72 284.42 c 776.61 308.68 754.72 320.8 727.05 320.8 c h 727.05 382.81 m 778.48 382.81 819.34 364.91 849.61 329.1 c 879.88 293.29 895.02 244.95 895.02 184.08 c 895.02 123.21 879.8 74.95 849.37 39.31 c 818.93 3.66 778.16 -14.16 727.05 -14.16 c 674.97 -14.16 633.79 3.66 603.52 39.31 c 573.24 74.95 558.11 123.21 558.11 184.08 c 558.11 245.28 573.32 293.7 603.76 329.35 c 634.2 364.99 675.29 382.81 727.05 382.81 c h 223.14 680.18 m 195.15 680.18 173.1 668.05 156.98 643.8 c 140.87 619.55 132.81 586.26 132.81 543.95 c 132.81 500.98 140.79 467.45 156.74 443.36 c 172.69 419.27 194.82 407.23 223.14 407.23 c 251.46 407.23 273.68 419.27 289.79 443.36 c 305.91 467.45 313.96 500.98 313.96 543.95 c 313.96 585.94 305.83 619.14 289.55 643.55 c 273.27 667.97 251.14 680.18 223.14 680.18 c h 664.06 742.19 m 742.19 742.19 l 286.13 -14.16 l 208.01 -14.16 l h 223.14 742.19 m 274.58 742.19 315.59 724.37 346.19 688.72 c 376.79 653.08 392.09 604.82 392.09 543.95 c 392.09 482.42 376.87 433.92 346.44 398.44 c 316.0 362.96 274.9 345.21 223.14 345.21 c 171.39 345.21 130.45 363.04 100.34 398.68 c 70.23 434.33 55.18 482.75 55.18 543.95 c 55.18 604.49 70.31 652.67 100.59 688.48 c 130.86 724.28 171.71 742.19 223.14 742.19 c h"],"&":[779.79,"243.16 392.09 m 213.54 365.72 191.81 339.44 177.98 313.23 c 164.14 287.03 157.23 259.6 157.23 230.96 c 157.23 183.43 174.48 143.88 208.98 112.3 c 243.49 80.73 286.78 64.94 338.87 64.94 c 369.79 64.94 398.76 70.07 425.78 80.32 c 452.8 90.58 478.19 106.12 501.95 126.95 c h 312.01 446.78 m 560.06 192.87 l 579.26 221.84 594.24 252.85 604.98 285.89 c 615.72 318.93 622.07 354.0 624.02 391.11 c 714.84 391.11 l 710.94 348.14 700.52 305.66 683.59 263.67 c 666.67 221.68 643.07 180.18 612.79 139.16 c 749.02 0.0 l 625.98 0.0 l 556.15 71.78 l 522.3 42.81 486.82 21.24 449.71 7.08 c 412.6 -7.08 372.72 -14.16 330.08 -14.16 c 251.63 -14.16 187.5 8.22 137.7 52.98 c 87.89 97.74 62.99 155.11 62.99 225.1 c 62.99 266.76 73.89 305.91 95.7 342.53 c 117.51 379.15 150.23 413.57 193.85 445.8 c 178.22 466.31 166.34 486.74 158.2 507.08 c 150.07 527.43 146.0 547.36 146.0 566.89 c 146.0 619.63 164.06 662.03 200.2 694.09 c 236.33 726.16 284.34 742.19 344.24 742.19 c 371.26 742.19 398.19 739.26 425.05 733.4 c 451.9 727.54 479.17 718.75 506.84 707.03 c 506.84 618.16 l 478.52 633.46 451.5 645.1 425.78 653.08 c 400.07 661.05 376.14 665.04 354.0 665.04 c 319.82 665.04 292.07 656.01 270.75 637.94 c 249.43 619.87 238.77 596.52 238.77 567.87 c 238.77 551.27 243.57 534.59 253.17 517.82 c 262.78 501.06 282.39 477.38 312.01 446.78 c h"],"'":[274.9,"179.2 729.0 m 179.2 458.01 l 96.19 458.01 l 96.19 729.0 l h"],"(":[390.14,"310.06 758.79 m 266.44 683.92 234.05 609.86 212.89 536.62 c 191.73 463.38 181.15 389.16 181.15 313.96 c 181.15 238.77 191.81 164.31 213.13 90.58 c 234.46 16.85 266.76 -57.29 310.06 -131.84 c 231.93 -131.84 l 183.11 -55.34 146.57 19.86 122.31 93.75 c 98.06 167.64 85.94 241.05 85.94 313.96 c 85.94 386.56 97.98 459.64 122.07 533.2 c 146.16 606.77 182.78 681.97 231.93 758.79 c h"],")":[390.14,"80.08 758.79 m 158.2 758.79 l 207.03 681.97 243.57 606.77 267.82 533.2 c 292.07 459.64 304.2 386.56 304.2 313.96 c 304.2 241.05 292.07 167.64 267.82 93.75 c 243.57 19.86 207.03 -55.34 158.2 -131.84 c 80.08 -131.84 l 123.37 -57.29 155.68 16.85 177.0 90.58 c 198.32 164.31 208.98 238.77 208.98 313.96 c 208.98 389.16 198.32 463.38 177.0 536.62 c 155.68 609.86 123.37 683.92 80.08 758.79 c h"],"*":[500.0,"470.21 608.89 m 294.92 514.16 l 470.21 418.95 l 441.89 371.09 l 277.83 470.21 l 277.83 286.13 l 222.17 286.13 l 222.17 470.21 l 58.11 371.09 l 29.79 418.95 l 205.08 514.16 l 29.79 608.89 l 58.11 657.23 l 222.17 558.11 l 222.17 742.19 l 277.83 742.19 l 277.83 558.11 l 441.89 657.23 l h"],"+":[837.89,"459.96 626.95 m 459.96 354.98 l 731.93 354.98 l 731.93 271.97 l 459.96 271.97 l 459.96 0.0 l 377.93 0.0 l 377.93 271.97 l 105.96 271.97 l 105.96 354.98 l 377.93 354.98 l 377.93 626.95 l h"],",":[317.87,"117.19 124.02 m 220.21 124.02 l 220.21 40.04 l 140.14 -116.21 l 77.15 -116.21 l 117.19 40.04 l h"],"-":[360.84,"48.83 313.96 m 312.01 313.96 l 312.01 233.89 l 48.83 233.89 l h"],".":[317.87,"106.93 124.02 m 209.96 124.02 l 209.96 0.0 l 106.93 0.0 l h"],"/":[336.91,"253.91 729.0 m 336.91 729.0 l 83.01 -92.77 l 0.0 -92.77 l h"],"0":[636.23,"317.87 664.06 m 267.09 664.06 228.92 639.08 203.37 589.11 c 177.82 539.14 165.04 464.03 165.04 363.77 c 165.04 263.83 177.82 188.88 203.37 138.92 c 228.92 88.95 267.09 63.96 317.87 63.96 c 368.98 63.96 407.31 88.95 432.86 138.92 c 458.41 188.88 471.19 263.83 471.19 363.77 c 471.19 464.03 458.41 539.14 432.86 589.11 c 407.31 639.08 368.98 664.06 317.87 664.06 c h 317.87 742.19 m 399.58 742.19 462.0 709.88 505.13 645.26 c 548.26 580.65 569.82 486.82 569.82 363.77 c 569.82 241.05 548.26 147.38 505.13 82.76 c 462.0 18.15 399.58 -14.16 317.87 -14.16 c 236.17 -14.16 173.75 18.15 130.62 82.76 c 87.48 147.38 65.92 241.05 65.92 363.77 c 65.92 486.82 87.48 580.65 130.62 645.26 c 173.75 709.88 236.17 742.19 317.87 742.19 c h"],"1":[636.23,"124.02 83.01 m 285.16 83.01 l 285.16 639.16 l 109.86 604.0 l 109.86 693.85 l 284.18 729.0 l 382.81 729.0 l 382.81 83.01 l 543.95 83.01 l 543.95 0.0 l 124.02 0.0 l h"],"2":[636.23,"191.89 83.01 m 536.13 83.01 l 536.13 0.0 l 73.24 0.0 l 73.24 83.01 l 110.68 121.74 161.7 173.75 226.32 239.01 c 290.93 304.28 331.54 346.35 348.14 365.23 c 379.72 400.72 401.77 430.75 414.31 455.32 c 426.84 479.9 433.11 504.07 433.11 527.83 c 433.11 566.57 419.51 598.14 392.33 622.56 c 365.15 646.97 329.75 659.18 286.13 659.18 c 255.21 659.18 222.57 653.81 188.23 643.07 c 153.89 632.32 117.19 616.05 78.12 594.24 c 78.12 693.85 l 117.84 709.8 154.95 721.84 189.45 729.98 c 223.96 738.12 255.53 742.19 284.18 742.19 c 359.7 742.19 419.92 723.31 464.84 685.55 c 509.77 647.79 532.23 597.33 532.23 534.18 c 532.23 504.23 526.61 475.83 515.38 448.97 c 504.15 422.12 483.72 390.46 454.1 354.0 c 445.96 344.56 420.08 317.3 376.46 272.22 c 332.85 227.13 271.32 164.06 191.89 83.01 c h"],"3":[636.23,"405.76 393.07 m 452.96 382.98 489.83 361.98 516.36 330.08 c 542.89 298.18 556.15 258.79 556.15 211.91 c 556.15 139.97 531.41 84.31 481.93 44.92 c 432.45 5.53 362.14 -14.16 271.0 -14.16 c 240.4 -14.16 208.9 -11.15 176.51 -5.13 c 144.12 0.9 110.68 9.93 76.17 21.97 c 76.17 117.19 l 103.52 101.24 133.46 89.19 166.02 81.05 c 198.57 72.92 232.58 68.85 268.07 68.85 c 329.92 68.85 377.03 81.05 409.42 105.47 c 441.81 129.88 458.01 165.36 458.01 211.91 c 458.01 254.88 442.95 288.49 412.84 312.74 c 382.73 337.0 340.82 349.12 287.11 349.12 c 202.15 349.12 l 202.15 430.18 l 291.02 430.18 l 339.52 430.18 376.63 439.86 402.34 459.23 c 428.06 478.6 440.92 506.51 440.92 542.97 c 440.92 580.4 427.65 609.13 401.12 629.15 c 374.59 649.17 336.59 659.18 287.11 659.18 c 260.09 659.18 231.12 656.25 200.2 650.39 c 169.27 644.53 135.25 635.42 98.14 623.05 c 98.14 710.94 l 135.58 721.35 170.65 729.17 203.37 734.38 c 236.08 739.58 266.93 742.19 295.9 742.19 c 370.77 742.19 430.01 725.18 473.63 691.16 c 517.25 657.15 539.06 611.17 539.06 553.22 c 539.06 512.86 527.51 478.76 504.39 450.93 c 481.28 423.1 448.4 403.81 405.76 393.07 c h"],"4":[636.23,"377.93 643.07 m 128.91 253.91 l 377.93 253.91 l h 352.05 729.0 m 476.07 729.0 l 476.07 253.91 l 580.08 253.91 l 580.08 171.88 l 476.07 171.88 l 476.07 0.0 l 377.93 0.0 l 377.93 171.88 l 48.83 171.88 l 48.83 267.09 l h"],"5":[636.23,"107.91 729.0 m 495.12 729.0 l 495.12 646.0 l 198.24 646.0 l 198.24 467.29 l 212.57 472.17 226.89 475.83 241.21 478.27 c 255.53 480.71 269.86 481.93 284.18 481.93 c 365.56 481.93 430.01 459.64 477.54 415.04 c 525.07 370.44 548.83 310.06 548.83 233.89 c 548.83 155.44 524.41 94.48 475.59 51.03 c 426.76 7.57 357.91 -14.16 269.04 -14.16 c 238.44 -14.16 207.28 -11.56 175.54 -6.35 c 143.8 -1.14 111.0 6.67 77.15 17.09 c 77.15 116.21 l 106.45 100.26 136.72 88.38 167.97 80.57 c 199.22 72.75 232.26 68.85 267.09 68.85 c 323.4 68.85 368.0 83.66 400.88 113.28 c 433.76 142.9 450.2 183.11 450.2 233.89 c 450.2 284.67 433.76 324.87 400.88 354.49 c 368.0 384.11 323.4 398.93 267.09 398.93 c 240.72 398.93 214.44 396.0 188.23 390.14 c 162.03 384.28 135.25 375.16 107.91 362.79 c h"],"6":[636.23,"330.08 403.81 m 285.81 403.81 250.73 388.67 224.85 358.4 c 198.97 328.12 186.04 286.62 186.04 233.89 c 186.04 181.48 198.97 140.06 224.85 109.62 c 250.73 79.18 285.81 63.96 330.08 63.96 c 374.35 63.96 409.42 79.18 435.3 109.62 c 461.18 140.06 474.12 181.48 474.12 233.89 c 474.12 286.62 461.18 328.12 435.3 358.4 c 409.42 388.67 374.35 403.81 330.08 403.81 c h 525.88 712.89 m 525.88 623.05 l 501.14 634.77 476.16 643.72 450.93 649.9 c 425.7 656.09 400.72 659.18 375.98 659.18 c 310.87 659.18 261.15 637.21 226.81 593.26 c 192.46 549.32 172.85 482.91 167.97 394.04 c 187.17 422.36 211.26 444.09 240.23 459.23 c 269.21 474.37 301.11 481.93 335.94 481.93 c 409.18 481.93 467.04 459.72 509.52 415.28 c 552.0 370.85 573.24 310.38 573.24 233.89 c 573.24 159.02 551.11 98.96 506.84 53.71 c 462.57 8.46 403.65 -14.16 330.08 -14.16 c 245.77 -14.16 181.32 18.15 136.72 82.76 c 92.12 147.38 69.82 241.05 69.82 363.77 c 69.82 479.0 97.17 570.88 151.86 639.4 c 206.54 707.93 279.95 742.19 372.07 742.19 c 396.81 742.19 421.79 739.75 447.02 734.86 c 472.25 729.98 498.54 722.66 525.88 712.89 c h"],"7":[636.23,"82.03 729.0 m 550.78 729.0 l 550.78 687.01 l 286.13 0.0 l 183.11 0.0 l 432.13 646.0 l 82.03 646.0 l h"],"8":[636.23,"317.87 346.19 m 271.0 346.19 234.13 333.66 207.28 308.59 c 180.42 283.53 166.99 249.02 166.99 205.08 c 166.99 161.13 180.42 126.63 207.28 101.56 c 234.13 76.5 271.0 63.96 317.87 63.96 c 364.75 63.96 401.69 76.58 428.71 101.81 c 455.73 127.03 469.24 161.46 469.24 205.08 c 469.24 249.02 455.81 283.53 428.96 308.59 c 402.1 333.66 365.07 346.19 317.87 346.19 c h 219.24 388.18 m 176.92 398.6 143.96 418.29 120.36 447.27 c 96.76 476.24 84.96 511.56 84.96 553.22 c 84.96 611.49 105.71 657.55 147.22 691.41 c 188.72 725.26 245.61 742.19 317.87 742.19 c 390.46 742.19 447.43 725.26 488.77 691.41 c 530.11 657.55 550.78 611.49 550.78 553.22 c 550.78 511.56 538.98 476.24 515.38 447.27 c 491.78 418.29 458.98 398.6 416.99 388.18 c 464.52 377.12 501.55 355.47 528.08 323.24 c 554.61 291.02 567.87 251.63 567.87 205.08 c 567.87 134.44 546.31 80.24 503.17 42.48 c 460.04 4.72 398.27 -14.16 317.87 -14.16 c 237.47 -14.16 175.7 4.72 132.57 42.48 c 89.44 80.24 67.87 134.44 67.87 205.08 c 67.87 251.63 81.22 291.02 107.91 323.24 c 134.6 355.47 171.71 377.12 219.24 388.18 c h 183.11 543.95 m 183.11 506.18 194.91 476.73 218.51 455.57 c 242.11 434.41 275.23 423.83 317.87 423.83 c 360.19 423.83 393.31 434.41 417.24 455.57 c 441.16 476.73 453.12 506.18 453.12 543.95 c 453.12 581.71 441.16 611.17 417.24 632.32 c 393.31 653.48 360.19 664.06 317.87 664.06 c 275.23 664.06 242.11 653.48 218.51 632.32 c 194.91 611.17 183.11 581.71 183.11 543.95 c h"],"9":[636.23,"109.86 15.14 m 109.86 104.98 l 134.6 93.26 159.67 84.31 185.06 78.12 c 210.45 71.94 235.35 68.85 259.77 68.85 c 324.87 68.85 374.59 90.74 408.94 134.52 c 443.28 178.3 462.89 244.79 467.77 333.98 c 448.89 305.99 424.97 284.51 396.0 269.53 c 367.02 254.56 334.96 247.07 299.8 247.07 c 226.89 247.07 169.19 269.12 126.71 313.23 c 84.23 357.34 62.99 417.64 62.99 494.14 c 62.99 569.01 85.12 629.07 129.39 674.32 c 173.67 719.56 232.58 742.19 306.15 742.19 c 390.46 742.19 454.83 709.88 499.27 645.26 c 543.7 580.65 565.92 486.82 565.92 363.77 c 565.92 248.86 538.66 157.15 484.13 88.62 c 429.61 20.1 356.28 -14.16 264.16 -14.16 c 239.42 -14.16 214.36 -11.72 188.96 -6.84 c 163.57 -1.95 137.21 5.37 109.86 15.14 c h 306.15 324.22 m 350.42 324.22 385.5 339.36 411.38 369.63 c 437.26 399.9 450.2 441.41 450.2 494.14 c 450.2 546.55 437.26 587.97 411.38 618.41 c 385.5 648.84 350.42 664.06 306.15 664.06 c 261.88 664.06 226.81 648.84 200.93 618.41 c 175.05 587.97 162.11 546.55 162.11 494.14 c 162.11 441.41 175.05 399.9 200.93 369.63 c 226.81 339.36 261.88 324.22 306.15 324.22 c h"],":":[336.91,"117.19 124.02 m 220.21 124.02 l 220.21 0.0 l 117.19 0.0 l h 117.19 517.09 m 220.21 517.09 l 220.21 393.07 l 117.19 393.07 l h"],";":[336.91,"117.19 517.09 m 220.21 517.09 l 220.21 393.07 l 117.19 393.07 l h 117.19 124.02 m 220.21 124.02 l 220.21 40.04 l 140.14 -116.21 l 77.15 -116.21 l 117.19 40.04 l h"],"<":[837.89,"731.93 492.19 m 228.03 312.99 l 731.93 134.77 l 731.93 45.9 l 105.96 272.95 l 105.96 354.0 l 731.93 581.05 l h"],"=":[837.89,"105.96 454.1 m 731.93 454.1 l 731.93 372.07 l 105.96 372.07 l h 105.96 254.88 m 731.93 254.88 l 731.93 171.88 l 105.96 171.88 l h"],">":[837.89,"105.96 492.19 m 105.96 581.05 l 731.93 354.0 l 731.93 272.95 l 105.96 45.9 l 105.96 134.77 l 608.89 312.99 l h"],"?":[530.76,"190.92 124.02 m 290.04 124.02 l 290.04 0.0 l 190.92 0.0 l h 287.11 195.8 m 193.85 195.8 l 193.85 271.0 l 193.85 303.87 198.4 330.89 207.52 352.05 c 216.63 373.21 235.84 397.79 265.14 425.78 c 309.08 469.24 l 327.64 486.49 341.06 502.77 349.37 518.07 c 357.67 533.37 361.82 548.99 361.82 564.94 c 361.82 593.91 351.16 617.35 329.83 635.25 c 308.51 653.16 280.27 662.11 245.12 662.11 c 219.4 662.11 191.98 656.41 162.84 645.02 c 133.71 633.63 103.35 617.02 71.78 595.21 c 71.78 687.01 l 102.38 705.57 133.38 719.4 164.79 728.52 c 196.21 737.63 228.68 742.19 262.21 742.19 c 322.1 742.19 370.2 726.4 406.49 694.82 c 442.79 663.25 460.94 621.58 460.94 569.82 c 460.94 545.08 455.08 521.57 443.36 499.27 c 431.64 476.97 411.13 451.82 381.84 423.83 c 338.87 381.84 l 323.57 366.54 312.74 354.57 306.4 345.95 c 300.05 337.32 295.57 328.94 292.97 320.8 c 291.02 313.96 289.55 305.66 288.57 295.9 c 287.6 286.13 287.11 272.79 287.11 255.86 c h"],"@":[1000.0,"372.07 262.21 m 372.07 215.66 383.63 179.12 406.74 152.59 c 429.85 126.06 461.59 112.79 501.95 112.79 c 541.99 112.79 573.49 126.14 596.44 152.83 c 619.38 179.52 630.86 215.98 630.86 262.21 c 630.86 307.78 619.14 343.99 595.7 370.85 c 572.27 397.71 540.69 411.13 500.98 411.13 c 461.59 411.13 430.26 397.79 406.98 371.09 c 383.71 344.4 372.07 308.11 372.07 262.21 c h 638.18 116.21 m 618.65 91.15 596.27 72.67 571.04 60.79 c 545.82 48.91 516.44 42.97 482.91 42.97 c 426.92 42.97 381.43 63.23 346.44 103.76 c 311.44 144.29 293.95 197.1 293.95 262.21 c 293.95 327.31 311.52 380.21 346.68 420.9 c 381.84 461.59 427.25 481.93 482.91 481.93 c 516.44 481.93 545.9 475.83 571.29 463.62 c 596.68 451.42 618.98 432.94 638.18 408.2 c 638.18 472.17 l 708.01 472.17 l 708.01 112.79 l 755.53 119.95 792.72 141.68 819.58 177.98 c 846.44 214.27 859.86 261.23 859.86 318.85 c 859.86 353.68 854.74 386.39 844.48 416.99 c 834.23 447.59 818.68 475.91 797.85 501.95 c 764.0 544.6 722.74 577.23 674.07 599.85 c 625.41 622.48 572.43 633.79 515.14 633.79 c 475.1 633.79 436.69 628.5 399.9 617.92 c 363.12 607.34 329.1 591.63 297.85 570.8 c 246.74 537.6 206.79 494.06 177.98 440.19 c 149.17 386.31 134.77 327.96 134.77 265.14 c 134.77 213.38 144.12 164.88 162.84 119.63 c 181.56 74.38 208.66 34.51 244.14 0.0 c 278.32 -33.85 317.87 -59.65 362.79 -77.39 c 407.71 -95.13 455.73 -104.0 506.84 -104.0 c 548.83 -104.0 590.09 -96.92 630.62 -82.76 c 671.14 -68.6 708.33 -48.34 742.19 -21.97 c 786.13 -76.17 l 745.44 -107.75 701.09 -131.92 653.08 -148.68 c 605.06 -165.45 556.32 -173.83 506.84 -173.83 c 446.61 -173.83 389.81 -163.17 336.43 -141.85 c 283.04 -120.52 235.51 -89.52 193.85 -48.83 c 152.18 -8.14 120.44 38.98 98.63 92.53 c 76.82 146.08 65.92 203.61 65.92 265.14 c 65.92 324.38 76.99 380.86 99.12 434.57 c 121.26 488.28 152.83 535.48 193.85 576.17 c 235.84 617.51 284.34 649.17 339.36 671.14 c 394.37 693.12 452.64 704.1 514.16 704.1 c 583.17 704.1 647.22 689.94 706.3 661.62 c 765.38 633.3 814.94 593.1 854.98 541.02 c 879.39 509.11 898.03 474.45 910.89 437.01 c 923.75 399.58 930.18 360.84 930.18 320.8 c 930.18 235.19 904.3 167.64 852.54 118.16 c 800.78 68.68 729.33 42.97 638.18 41.02 c h"],"A":[684.08,"341.8 631.84 m 208.01 269.04 l 476.07 269.04 l h 286.13 729.0 m 397.95 729.0 l 675.78 0.0 l 573.24 0.0 l 506.84 187.01 l 178.22 187.01 l 111.82 0.0 l 7.81 0.0 l h"],"B":[686.04,"196.78 348.14 m 196.78 81.05 l 354.98 81.05 l 408.04 81.05 447.35 92.04 472.9 114.01 c 498.45 135.99 511.23 169.6 511.23 214.84 c 511.23 260.42 498.45 294.03 472.9 315.67 c 447.35 337.32 408.04 348.14 354.98 348.14 c h 196.78 647.95 m 196.78 428.22 l 342.77 428.22 l 390.95 428.22 426.84 437.26 450.44 455.32 c 474.04 473.39 485.84 500.98 485.84 538.09 c 485.84 574.87 474.04 602.38 450.44 620.61 c 426.84 638.83 390.95 647.95 342.77 647.95 c h 98.14 729.0 m 350.1 729.0 l 425.29 729.0 483.24 713.38 523.93 682.13 c 564.62 650.88 584.96 606.45 584.96 548.83 c 584.96 504.23 574.54 468.75 553.71 442.38 c 532.88 416.02 502.28 399.58 461.91 393.07 c 510.42 382.65 548.1 360.92 574.95 327.88 c 601.81 294.84 615.23 253.58 615.23 204.1 c 615.23 139.0 593.1 88.7 548.83 53.22 c 504.56 17.74 441.57 0.0 359.86 0.0 c 98.14 0.0 l h"],"C":[698.24,"644.04 672.85 m 644.04 568.85 l 610.84 599.77 575.44 622.88 537.84 638.18 c 500.24 653.48 460.29 661.13 417.97 661.13 c 334.64 661.13 270.83 635.66 226.56 584.72 c 182.29 533.77 160.16 460.12 160.16 363.77 c 160.16 267.74 182.29 194.25 226.56 143.31 c 270.83 92.37 334.64 66.89 417.97 66.89 c 460.29 66.89 500.24 74.54 537.84 89.84 c 575.44 105.14 610.84 128.26 644.04 159.18 c 644.04 56.15 l 609.54 32.71 573.0 15.14 534.42 3.42 c 495.85 -8.3 455.08 -14.16 412.11 -14.16 c 301.76 -14.16 214.84 19.61 151.37 87.16 c 87.89 154.7 56.15 246.91 56.15 363.77 c 56.15 480.96 87.89 573.32 151.37 640.87 c 214.84 708.41 301.76 742.19 412.11 742.19 c 455.73 742.19 496.83 736.41 535.4 724.85 c 573.97 713.3 610.19 695.96 644.04 672.85 c h"],"D":[770.02,"196.78 647.95 m 196.78 81.05 l 315.92 81.05 l 416.5 81.05 490.15 103.84 536.87 149.41 c 583.58 194.99 606.93 266.93 606.93 365.23 c 606.93 462.89 583.58 534.42 536.87 579.83 c 490.15 625.24 416.5 647.95 315.92 647.95 c h 98.14 729.0 m 300.78 729.0 l 442.06 729.0 545.74 699.63 611.82 640.87 c 677.9 582.11 710.94 490.23 710.94 365.23 c 710.94 239.58 677.73 147.3 611.33 88.38 c 544.92 29.46 441.41 0.0 300.78 0.0 c 98.14 0.0 l h"],"E":[631.84,"98.14 729.0 m 559.08 729.0 l 559.08 646.0 l 196.78 646.0 l 196.78 430.18 l 543.95 430.18 l 543.95 347.17 l 196.78 347.17 l 196.78 83.01 l 567.87 83.01 l 567.87 0.0 l 98.14 0.0 l h"],"F":[575.2,"98.14 729.0 m 517.09 729.0 l 517.09 646.0 l 196.78 646.0 l 196.78 431.15 l 485.84 431.15 l 485.84 348.14 l 196.78 348.14 l 196.78 0.0 l 98.14 0.0 l h"],"G":[774.9,"595.21 104.0 m 595.21 299.8 l 434.08 299.8 l 434.08 380.86 l 692.87 380.86 l 692.87 67.87 l 654.79 40.85 612.79 20.43 566.89 6.59 c 521.0 -7.24 472.01 -14.16 419.92 -14.16 c 305.99 -14.16 216.88 19.12 152.59 85.69 c 88.3 152.26 56.15 244.95 56.15 363.77 c 56.15 482.91 88.3 575.76 152.59 642.33 c 216.88 708.9 305.99 742.19 419.92 742.19 c 467.45 742.19 512.61 736.33 555.42 724.61 c 598.23 712.89 637.7 695.64 673.83 672.85 c 673.83 567.87 l 637.37 598.8 598.63 622.07 557.62 637.7 c 516.6 653.32 473.47 661.13 428.22 661.13 c 339.03 661.13 272.05 636.23 227.29 586.43 c 182.54 536.62 160.16 462.4 160.16 363.77 c 160.16 265.46 182.54 191.41 227.29 141.6 c 272.05 91.8 339.03 66.89 428.22 66.89 c 463.05 66.89 494.14 69.91 521.48 75.93 c 548.83 81.95 573.4 91.31 595.21 104.0 c h"],"H":[751.95,"98.14 729.0 m 196.78 729.0 l 196.78 430.18 l 555.18 430.18 l 555.18 729.0 l 653.81 729.0 l 653.81 0.0 l 555.18 0.0 l 555.18 347.17 l 196.78 347.17 l 196.78 0.0 l 98.14 0.0 l h"],"I":[294.92,"98.14 729.0 m 196.78 729.0 l 196.78 0.0 l 98.14 0.0 l h"],"J":[294.92,"98.14 729.0 m 196.78 729.0 l 196.78 50.78 l 196.78 -37.11 180.09 -100.91 146.73 -140.62 c 113.36 -180.34 59.73 -200.2 -14.16 -200.2 c -51.76 -200.2 l -51.76 -117.19 l -21.0 -117.19 l 22.62 -117.19 53.39 -104.98 71.29 -80.57 c 89.19 -56.15 98.14 -12.37 98.14 50.78 c h"],"K":[655.76,"98.14 729.0 m 196.78 729.0 l 196.78 420.9 l 523.93 729.0 l 650.88 729.0 l 289.06 389.16 l 676.76 0.0 l 546.88 0.0 l 196.78 351.07 l 196.78 0.0 l 98.14 0.0 l h"],"L":[557.13,"98.14 729.0 m 196.78 729.0 l 196.78 83.01 l 551.76 83.01 l 551.76 0.0 l 98.14 0.0 l h"],"M":[862.79,"98.14 729.0 m 245.12 729.0 l 431.15 232.91 l 618.16 729.0 l 765.14 729.0 l 765.14 0.0 l 668.95 0.0 l 668.95 640.14 l 480.96 140.14 l 381.84 140.14 l 193.85 640.14 l 193.85 0.0 l 98.14 0.0 l h"],"N":[748.05,"98.14 729.0 m 230.96 729.0 l 554.2 119.14 l 554.2 729.0 l 649.9 729.0 l 649.9 0.0 l 517.09 0.0 l 193.85 609.86 l 193.85 0.0 l 98.14 0.0 l h"],"O":[787.11,"394.04 662.11 m 322.43 662.11 265.54 635.42 223.39 582.03 c 181.23 528.65 160.16 455.89 160.16 363.77 c 160.16 271.97 181.23 199.38 223.39 146.0 c 265.54 92.61 322.43 65.92 394.04 65.92 c 465.66 65.92 522.38 92.61 564.21 146.0 c 606.04 199.38 626.95 271.97 626.95 363.77 c 626.95 455.89 606.04 528.65 564.21 582.03 c 522.38 635.42 465.66 662.11 394.04 662.11 c h 394.04 742.19 m 496.26 742.19 577.96 707.93 639.16 639.4 c 700.36 570.88 730.96 479.0 730.96 363.77 c 730.96 248.86 700.36 157.15 639.16 88.62 c 577.96 20.1 496.26 -14.16 394.04 -14.16 c 291.5 -14.16 209.55 20.02 148.19 88.38 c 86.83 156.74 56.15 248.54 56.15 363.77 c 56.15 479.0 86.83 570.88 148.19 639.4 c 209.55 707.93 291.5 742.19 394.04 742.19 c h"],"P":[603.03,"196.78 647.95 m 196.78 374.02 l 320.8 374.02 l 366.7 374.02 402.18 385.9 427.25 409.67 c 452.31 433.43 464.84 467.29 464.84 511.23 c 464.84 554.85 452.31 588.54 427.25 612.3 c 402.18 636.07 366.7 647.95 320.8 647.95 c h 98.14 729.0 m 320.8 729.0 l 402.51 729.0 464.27 710.53 506.1 673.58 c 547.93 636.64 568.85 582.52 568.85 511.23 c 568.85 439.29 547.93 384.93 506.1 348.14 c 464.27 311.36 402.51 292.97 320.8 292.97 c 196.78 292.97 l 196.78 0.0 l 98.14 0.0 l h"],"Q":[787.11,"394.04 662.11 m 322.43 662.11 265.54 635.42 223.39 582.03 c 181.23 528.65 160.16 455.89 160.16 363.77 c 160.16 271.97 181.23 199.38 223.39 146.0 c 265.54 92.61 322.43 65.92 394.04 65.92 c 465.66 65.92 522.38 92.61 564.21 146.0 c 606.04 199.38 626.95 271.97 626.95 363.77 c 626.95 455.89 606.04 528.65 564.21 582.03 c 522.38 635.42 465.66 662.11 394.04 662.11 c h 532.23 13.18 m 662.11 -128.91 l 542.97 -128.91 l 435.06 -12.21 l 424.32 -12.86 416.1 -13.35 410.4 -13.67 c 404.7 -14.0 399.25 -14.16 394.04 -14.16 c 291.5 -14.16 209.55 20.1 148.19 88.62 c 86.83 157.15 56.15 248.86 56.15 363.77 c 56.15 479.0 86.83 570.88 148.19 639.4 c 209.55 707.93 291.5 742.19 394.04 742.19 c 496.26 742.19 577.96 707.93 639.16 639.4 c 700.36 570.88 730.96 479.0 730.96 363.77 c 730.96 279.13 713.95 206.71 679.93 146.48 c 645.91 86.26 596.68 41.83 532.23 13.18 c h"],"R":[694.82,"443.85 341.8 m 465.01 334.64 485.6 319.34 505.62 295.9 c 525.63 272.46 545.74 240.23 565.92 199.22 c 666.02 0.0 l 560.06 0.0 l 466.8 187.01 l 442.71 235.84 419.35 268.23 396.73 284.18 c 374.1 300.13 343.26 308.11 304.2 308.11 c 196.78 308.11 l 196.78 0.0 l 98.14 0.0 l 98.14 729.0 l 320.8 729.0 l 404.13 729.0 466.31 711.59 507.32 676.76 c 548.34 641.93 568.85 589.36 568.85 519.04 c 568.85 473.14 558.19 435.06 536.87 404.79 c 515.54 374.51 484.54 353.52 443.85 341.8 c h 196.78 647.95 m 196.78 389.16 l 320.8 389.16 l 368.33 389.16 404.22 400.15 428.47 422.12 c 452.72 444.09 464.84 476.4 464.84 519.04 c 464.84 561.69 452.72 593.83 428.47 615.48 c 404.22 637.13 368.33 647.95 320.8 647.95 c h"],"S":[634.77,"535.16 705.08 m 535.16 608.89 l 497.72 626.79 462.4 640.14 429.2 648.93 c 396.0 657.71 363.93 662.11 333.01 662.11 c 279.3 662.11 237.87 651.69 208.74 630.86 c 179.61 610.03 165.04 580.4 165.04 541.99 c 165.04 509.77 174.72 485.43 194.09 468.99 c 213.46 452.56 250.16 439.29 304.2 429.2 c 363.77 416.99 l 437.34 402.99 491.62 378.34 526.61 343.02 c 561.6 307.7 579.1 260.42 579.1 201.17 c 579.1 130.53 555.42 76.99 508.06 40.53 c 460.69 4.07 391.28 -14.16 299.8 -14.16 c 265.3 -14.16 228.6 -10.25 189.7 -2.44 c 150.8 5.37 110.51 16.93 68.85 32.23 c 68.85 133.79 l 108.89 111.33 148.11 94.4 186.52 83.01 c 224.93 71.61 262.7 65.92 299.8 65.92 c 356.12 65.92 399.58 76.99 430.18 99.12 c 460.77 121.26 476.07 152.83 476.07 193.85 c 476.07 229.65 465.09 257.65 443.12 277.83 c 421.14 298.01 385.09 313.15 334.96 323.24 c 274.9 334.96 l 201.33 349.61 148.11 372.56 115.23 403.81 c 82.36 435.06 65.92 478.52 65.92 534.18 c 65.92 598.63 88.62 649.41 134.03 686.52 c 179.44 723.63 242.02 742.19 321.78 742.19 c 355.96 742.19 390.79 739.1 426.27 732.91 c 461.75 726.73 498.05 717.45 535.16 705.08 c h"],"T":[610.84,"-2.93 729.0 m 613.77 729.0 l 613.77 646.0 l 354.98 646.0 l 354.98 0.0 l 255.86 0.0 l 255.86 646.0 l -2.93 646.0 l h"],"U":[731.93,"86.91 729.0 m 186.04 729.0 l 186.04 286.13 l 186.04 208.01 200.2 151.77 228.52 117.43 c 256.84 83.09 302.73 65.92 366.21 65.92 c 429.36 65.92 475.1 83.09 503.42 117.43 c 531.74 151.77 545.9 208.01 545.9 286.13 c 545.9 729.0 l 645.02 729.0 l 645.02 273.93 l 645.02 178.87 621.5 107.1 574.46 58.59 c 527.43 10.09 458.01 -14.16 366.21 -14.16 c 274.09 -14.16 204.51 10.09 157.47 58.59 c 110.43 107.1 86.91 178.87 86.91 273.93 c h"],"V":[684.08,"286.13 0.0 m 7.81 729.0 l 110.84 729.0 l 341.8 115.23 l 573.24 729.0 l 675.78 729.0 l 397.95 0.0 l h"],"W":[988.77,"33.2 729.0 m 132.81 729.0 l 286.13 112.79 l 438.96 729.0 l 549.8 729.0 l 703.12 112.79 l 855.96 729.0 l 956.05 729.0 l 772.95 0.0 l 648.93 0.0 l 495.12 632.81 l 339.84 0.0 l 215.82 0.0 l h"],"X":[685.06,"62.99 729.0 m 168.95 729.0 l 350.1 458.01 l 532.23 729.0 l 638.18 729.0 l 403.81 378.91 l 653.81 0.0 l 547.85 0.0 l 342.77 310.06 l 136.23 0.0 l 29.79 0.0 l 290.04 389.16 l h"],"Y":[610.84,"-1.95 729.0 m 104.0 729.0 l 306.15 429.2 l 506.84 729.0 l 612.79 729.0 l 354.98 347.17 l 354.98 0.0 l 255.86 0.0 l 255.86 347.17 l h"],"Z":[685.06,"56.15 729.0 m 628.91 729.0 l 628.91 653.81 l 167.97 83.01 l 640.14 83.01 l 640.14 0.0 l 44.92 0.0 l 44.92 75.2 l 505.86 646.0 l 56.15 646.0 l h"],"[":[390.14,"85.94 759.77 m 292.97 759.77 l 292.97 689.94 l 175.78 689.94 l 175.78 -62.01 l 292.97 -62.01 l 292.97 -131.84 l 85.94 -131.84 l h"],"\\":[336.91,"83.01 729.0 m 336.91 -92.77 l 253.91 -92.77 l 0.0 729.0 l h"],"]":[390.14,"304.2 759.77 m 304.2 -131.84 l 97.17 -131.84 l 97.17 -62.01 l 213.87 -62.01 l 213.87 689.94 l 97.17 689.94 l 97.17 759.77 l h"],"^":[837.89,"466.8 729.0 m 731.93 457.03 l 633.79 457.03 l 418.95 649.9 l 204.1 457.03 l 105.96 457.03 l 371.09 729.0 l h"],"_":[500.0,"509.77 -166.02 m 509.77 -235.84 l -9.77 -235.84 l -9.77 -166.02 l h"],"`":[500.0,"179.2 799.8 m 316.89 617.19 l 242.19 617.19 l 83.01 799.8 l h"],"a":[612.79,"342.77 274.9 m 270.18 274.9 219.89 266.6 191.89 250.0 c 163.9 233.4 149.9 205.08 149.9 165.04 c 149.9 133.14 160.4 107.83 181.4 89.11 c 202.39 70.39 230.96 61.04 267.09 61.04 c 316.89 61.04 356.85 78.69 386.96 114.01 c 417.07 149.33 432.13 196.29 432.13 254.88 c 432.13 274.9 l h 521.97 312.01 m 521.97 0.0 l 432.13 0.0 l 432.13 83.01 l 411.62 49.8 386.07 25.31 355.47 9.52 c 324.87 -6.27 287.43 -14.16 243.16 -14.16 c 187.17 -14.16 142.66 1.55 109.62 32.96 c 76.58 64.37 60.06 106.45 60.06 159.18 c 60.06 220.7 80.65 267.09 121.83 298.34 c 163.0 329.59 224.45 345.21 306.15 345.21 c 432.13 345.21 l 432.13 354.0 l 432.13 395.35 418.54 427.33 391.36 449.95 c 364.18 472.57 326.01 483.89 276.86 483.89 c 245.61 483.89 215.17 480.14 185.55 472.66 c 155.92 465.17 127.44 453.94 100.1 438.96 c 100.1 521.97 l 132.98 534.67 164.88 544.19 195.8 550.54 c 226.73 556.88 256.84 560.06 286.13 560.06 c 365.23 560.06 424.32 539.55 463.38 498.54 c 502.44 457.52 521.97 395.35 521.97 312.01 c h"],"b":[634.77,"486.82 272.95 m 486.82 339.03 473.23 390.87 446.04 428.47 c 418.86 466.06 381.51 484.86 333.98 484.86 c 286.46 484.86 249.1 466.06 221.92 428.47 c 194.74 390.87 181.15 339.03 181.15 272.95 c 181.15 206.87 194.74 155.03 221.92 117.43 c 249.1 79.83 286.46 61.04 333.98 61.04 c 381.51 61.04 418.86 79.83 446.04 117.43 c 473.23 155.03 486.82 206.87 486.82 272.95 c h 181.15 463.87 m 200.03 496.42 223.88 520.59 252.69 536.38 c 281.49 552.16 315.92 560.06 355.96 560.06 c 422.36 560.06 476.32 533.69 517.82 480.96 c 559.33 428.22 580.08 358.89 580.08 272.95 c 580.08 187.01 559.33 117.68 517.82 64.94 c 476.32 12.21 422.36 -14.16 355.96 -14.16 c 315.92 -14.16 281.49 -6.27 252.69 9.52 c 223.88 25.31 200.03 49.48 181.15 82.03 c 181.15 0.0 l 90.82 0.0 l 90.82 759.77 l 181.15 759.77 l h"],"c":[549.8,"487.79 525.88 m 487.79 441.89 l 462.4 455.89 436.93 466.39 411.38 473.39 c 385.82 480.39 360.03 483.89 333.98 483.89 c 275.72 483.89 230.47 465.41 198.24 428.47 c 166.02 391.52 149.9 339.68 149.9 272.95 c 149.9 206.22 166.02 154.38 198.24 117.43 c 230.47 80.49 275.72 62.01 333.98 62.01 c 360.03 62.01 385.82 65.51 411.38 72.51 c 436.93 79.51 462.4 90.01 487.79 104.0 c 487.79 21.0 l 462.73 9.28 436.77 0.49 409.91 -5.37 c 383.06 -11.23 354.49 -14.16 324.22 -14.16 c 241.86 -14.16 176.43 11.72 127.93 63.48 c 79.43 115.23 55.18 185.06 55.18 272.95 c 55.18 362.14 79.67 432.29 128.66 483.4 c 177.65 534.51 244.79 560.06 330.08 560.06 c 357.75 560.06 384.77 557.21 411.13 551.51 c 437.5 545.82 463.05 537.27 487.79 525.88 c h"],"d":[634.77,"454.1 463.87 m 454.1 759.77 l 543.95 759.77 l 543.95 0.0 l 454.1 0.0 l 454.1 82.03 l 435.22 49.48 411.38 25.31 382.57 9.52 c 353.76 -6.27 319.17 -14.16 278.81 -14.16 c 212.73 -14.16 158.94 12.21 117.43 64.94 c 75.93 117.68 55.18 187.01 55.18 272.95 c 55.18 358.89 75.93 428.22 117.43 480.96 c 158.94 533.69 212.73 560.06 278.81 560.06 c 319.17 560.06 353.76 552.16 382.57 536.38 c 411.38 520.59 435.22 496.42 454.1 463.87 c h 147.95 272.95 m 147.95 206.87 161.54 155.03 188.72 117.43 c 215.9 79.83 253.26 61.04 300.78 61.04 c 348.31 61.04 385.74 79.83 413.09 117.43 c 440.43 155.03 454.1 206.87 454.1 272.95 c 454.1 339.03 440.43 390.87 413.09 428.47 c 385.74 466.06 348.31 484.86 300.78 484.86 c 253.26 484.86 215.9 466.06 188.72 428.47 c 161.54 390.87 147.95 339.03 147.95 272.95 c h"],"e":[615.23,"562.01 295.9 m 562.01 251.95 l 148.93 251.95 l 152.83 190.1 171.47 142.99 204.83 110.6 c 238.2 78.21 284.67 62.01 344.24 62.01 c 378.74 62.01 412.19 66.24 444.58 74.71 c 476.97 83.17 509.11 95.87 541.02 112.79 c 541.02 27.83 l 508.79 14.16 475.75 3.74 441.89 -3.42 c 408.04 -10.58 373.7 -14.16 338.87 -14.16 c 251.63 -14.16 182.54 11.23 131.59 62.01 c 80.65 112.79 55.18 181.48 55.18 268.07 c 55.18 357.58 79.35 428.63 127.69 481.2 c 176.03 533.77 241.21 560.06 323.24 560.06 c 396.81 560.06 455.0 536.38 497.8 489.01 c 540.61 441.65 562.01 377.28 562.01 295.9 c h 472.17 322.27 m 471.52 371.42 457.76 410.64 430.91 439.94 c 404.05 469.24 368.49 483.89 324.22 483.89 c 274.09 483.89 233.97 469.73 203.86 441.41 c 173.75 413.09 156.41 373.21 151.86 321.78 c h"],"f":[352.05,"371.09 759.77 m 371.09 685.06 l 285.16 685.06 l 252.93 685.06 230.55 678.55 218.02 665.53 c 205.49 652.51 199.22 629.07 199.22 595.21 c 199.22 546.88 l 347.17 546.88 l 347.17 477.05 l 199.22 477.05 l 199.22 0.0 l 108.89 0.0 l 108.89 477.05 l 22.95 477.05 l 22.95 546.88 l 108.89 546.88 l 108.89 584.96 l 108.89 645.83 123.05 690.19 151.37 718.02 c 179.69 745.85 224.61 759.77 286.13 759.77 c h"],"g":[634.77,"454.1 279.79 m 454.1 344.89 440.67 395.35 413.82 431.15 c 386.96 466.96 349.28 484.86 300.78 484.86 c 252.6 484.86 215.09 466.96 188.23 431.15 c 161.38 395.35 147.95 344.89 147.95 279.79 c 147.95 215.01 161.38 164.71 188.23 128.91 c 215.09 93.1 252.6 75.2 300.78 75.2 c 349.28 75.2 386.96 93.1 413.82 128.91 c 440.67 164.71 454.1 215.01 454.1 279.79 c h 543.95 67.87 m 543.95 -25.23 523.27 -94.48 481.93 -139.89 c 440.59 -185.3 377.28 -208.01 291.99 -208.01 c 260.42 -208.01 230.63 -205.65 202.64 -200.93 c 174.64 -196.21 147.46 -188.96 121.09 -179.2 c 121.09 -91.8 l 147.46 -106.12 173.5 -116.7 199.22 -123.54 c 224.93 -130.37 251.14 -133.79 277.83 -133.79 c 336.75 -133.79 380.86 -118.41 410.16 -87.65 c 439.45 -56.88 454.1 -10.42 454.1 51.76 c 454.1 96.19 l 435.55 63.96 411.78 39.88 382.81 23.93 c 353.84 7.98 319.17 0.0 278.81 0.0 c 211.75 0.0 157.71 25.55 116.7 76.66 c 75.68 127.77 55.18 195.48 55.18 279.79 c 55.18 364.42 75.68 432.29 116.7 483.4 c 157.71 534.51 211.75 560.06 278.81 560.06 c 319.17 560.06 353.84 552.08 382.81 536.13 c 411.78 520.18 435.55 496.09 454.1 463.87 c 454.1 546.88 l 543.95 546.88 l h"],"h":[633.79,"548.83 330.08 m 548.83 0.0 l 458.98 0.0 l 458.98 327.15 l 458.98 378.91 448.89 417.64 428.71 443.36 c 408.53 469.08 378.26 481.93 337.89 481.93 c 289.39 481.93 251.14 466.47 223.14 435.55 c 195.15 404.62 181.15 362.47 181.15 309.08 c 181.15 0.0 l 90.82 0.0 l 90.82 759.77 l 181.15 759.77 l 181.15 461.91 l 202.64 494.79 227.95 519.37 257.08 535.64 c 286.21 551.92 319.82 560.06 357.91 560.06 c 420.74 560.06 468.26 540.61 500.49 501.71 c 532.71 462.81 548.83 405.6 548.83 330.08 c h"],"i":[277.83,"94.24 546.88 m 184.08 546.88 l 184.08 0.0 l 94.24 0.0 l h 94.24 759.77 m 184.08 759.77 l 184.08 646.0 l 94.24 646.0 l h"],"j":[277.83,"94.24 546.88 m 184.08 546.88 l 184.08 -9.77 l 184.08 -79.43 170.82 -129.88 144.29 -161.13 c 117.76 -192.38 75.03 -208.01 16.11 -208.01 c -18.07 -208.01 l -18.07 -131.84 l 5.86 -131.84 l 40.04 -131.84 63.31 -123.94 75.68 -108.15 c 88.05 -92.37 94.24 -59.57 94.24 -9.77 c h 94.24 759.77 m 184.08 759.77 l 184.08 646.0 l 94.24 646.0 l h"],"k":[579.1,"90.82 759.77 m 181.15 759.77 l 181.15 311.04 l 449.22 546.88 l 563.96 546.88 l 273.93 291.02 l 576.17 0.0 l 458.98 0.0 l 181.15 267.09 l 181.15 0.0 l 90.82 0.0 l h"],"l":[277.83,"94.24 759.77 m 184.08 759.77 l 184.08 0.0 l 94.24 0.0 l h"],"m":[974.12,"520.02 441.89 m 542.48 482.26 569.34 512.04 600.59 531.25 c 631.84 550.46 668.62 560.06 710.94 560.06 c 767.9 560.06 811.85 540.12 842.77 500.24 c 873.7 460.37 889.16 403.65 889.16 330.08 c 889.16 0.0 l 798.83 0.0 l 798.83 327.15 l 798.83 379.56 789.55 418.46 771.0 443.85 c 752.44 469.24 724.12 481.93 686.04 481.93 c 639.49 481.93 602.7 466.47 575.68 435.55 c 548.67 404.62 535.16 362.47 535.16 309.08 c 535.16 0.0 l 444.82 0.0 l 444.82 327.15 l 444.82 379.88 435.55 418.86 416.99 444.09 c 398.44 469.32 369.79 481.93 331.05 481.93 c 285.16 481.93 248.7 466.39 221.68 435.3 c 194.66 404.22 181.15 362.14 181.15 309.08 c 181.15 0.0 l 90.82 0.0 l 90.82 546.88 l 181.15 546.88 l 181.15 461.91 l 201.66 495.44 226.24 520.18 254.88 536.13 c 283.53 552.08 317.55 560.06 356.93 560.06 c 396.65 560.06 430.42 549.97 458.25 529.79 c 486.08 509.6 506.67 480.31 520.02 441.89 c h"],"n":[633.79,"548.83 330.08 m 548.83 0.0 l 458.98 0.0 l 458.98 327.15 l 458.98 378.91 448.89 417.64 428.71 443.36 c 408.53 469.08 378.26 481.93 337.89 481.93 c 289.39 481.93 251.14 466.47 223.14 435.55 c 195.15 404.62 181.15 362.47 181.15 309.08 c 181.15 0.0 l 90.82 0.0 l 90.82 546.88 l 181.15 546.88 l 181.15 461.91 l 202.64 494.79 227.95 519.37 257.08 535.64 c 286.21 551.92 319.82 560.06 357.91 560.06 c 420.74 560.06 468.26 540.61 500.49 501.71 c 532.71 462.81 548.83 405.6 548.83 330.08 c h"],"o":[611.82,"306.15 483.89 m 257.98 483.89 219.89 465.09 191.89 427.49 c 163.9 389.89 149.9 338.38 149.9 272.95 c 149.9 207.52 163.82 156.01 191.65 118.41 c 219.48 80.81 257.65 62.01 306.15 62.01 c 354.0 62.01 391.93 80.89 419.92 118.65 c 447.92 156.41 461.91 207.85 461.91 272.95 c 461.91 337.73 447.92 389.08 419.92 427.0 c 391.93 464.93 354.0 483.89 306.15 483.89 c h 306.15 560.06 m 384.28 560.06 445.64 534.67 490.23 483.89 c 534.83 433.11 557.13 362.79 557.13 272.95 c 557.13 183.43 534.83 113.2 490.23 62.26 c 445.64 11.31 384.28 -14.16 306.15 -14.16 c 227.7 -14.16 166.26 11.31 121.83 62.26 c 77.39 113.2 55.18 183.43 55.18 272.95 c 55.18 362.79 77.39 433.11 121.83 483.89 c 166.26 534.67 227.7 560.06 306.15 560.06 c h"],"p":[634.77,"181.15 82.03 m 181.15 -208.01 l 90.82 -208.01 l 90.82 546.88 l 181.15 546.88 l 181.15 463.87 l 200.03 496.42 223.88 520.59 252.69 536.38 c 281.49 552.16 315.92 560.06 355.96 560.06 c 422.36 560.06 476.32 533.69 517.82 480.96 c 559.33 428.22 580.08 358.89 580.08 272.95 c 580.08 187.01 559.33 117.68 517.82 64.94 c 476.32 12.21 422.36 -14.16 355.96 -14.16 c 315.92 -14.16 281.49 -6.27 252.69 9.52 c 223.88 25.31 200.03 49.48 181.15 82.03 c h 486.82 272.95 m 486.82 339.03 473.23 390.87 446.04 428.47 c 418.86 466.06 381.51 484.86 333.98 484.86 c 286.46 484.86 249.1 466.06 221.92 428.47 c 194.74 390.87 181.15 339.03 181.15 272.95 c 181.15 206.87 194.74 155.03 221.92 117.43 c 249.1 79.83 286.46 61.04 333.98 61.04 c 381.51 61.04 418.86 79.83 446.04 117.43 c 473.23 155.03 486.82 206.87 486.82 272.95 c h"],"q":[634.77,"147.95 272.95 m 147.95 206.87 161.54 155.03 188.72 117.43 c 215.9 79.83 253.26 61.04 300.78 61.04 c 348.31 61.04 385.74 79.83 413.09 117.43 c 440.43 155.03 454.1 206.87 454.1 272.95 c 454.1 339.03 440.43 390.87 413.09 428.47 c 385.74 466.06 348.31 484.86 300.78 484.86 c 253.26 484.86 215.9 466.06 188.72 428.47 c 161.54 390.87 147.95 339.03 147.95 272.95 c h 454.1 82.03 m 435.22 49.48 411.38 25.31 382.57 9.52 c 353.76 -6.27 319.17 -14.16 278.81 -14.16 c 212.73 -14.16 158.94 12.21 117.43 64.94 c 75.93 117.68 55.18 187.01 55.18 272.95 c 55.18 358.89 75.93 428.22 117.43 480.96 c 158.94 533.69 212.73 560.06 278.81 560.06 c 319.17 560.06 353.76 552.16 382.57 536.38 c 411.38 520.59 435.22 496.42 454.1 463.87 c 454.1 546.88 l 543.95 546.88 l 543.95 -208.01 l 454.1 -208.01 l h"],"r":[411.13,"411.13 462.89 m 401.04 468.75 390.06 473.06 378.17 475.83 c 366.29 478.6 353.19 479.98 338.87 479.98 c 288.09 479.98 249.1 463.46 221.92 430.42 c 194.74 397.38 181.15 349.93 181.15 288.09 c 181.15 0.0 l 90.82 0.0 l 90.82 546.88 l 181.15 546.88 l 181.15 461.91 l 200.03 495.12 224.61 519.78 254.88 535.89 c 285.16 552.0 321.94 560.06 365.23 560.06 c 371.42 560.06 378.26 559.65 385.74 558.84 c 393.23 558.02 401.53 556.8 410.64 555.18 c h"],"s":[521.0,"442.87 530.76 m 442.87 445.8 l 417.48 458.82 391.11 468.59 363.77 475.1 c 336.43 481.61 308.11 484.86 278.81 484.86 c 234.21 484.86 200.76 478.03 178.47 464.36 c 156.17 450.68 145.02 430.18 145.02 402.83 c 145.02 382.0 152.99 365.64 168.95 353.76 c 184.9 341.88 216.96 330.57 265.14 319.82 c 295.9 312.99 l 359.7 299.32 405.03 280.03 431.88 255.13 c 458.74 230.22 472.17 195.48 472.17 150.88 c 472.17 100.1 452.07 59.9 411.87 30.27 c 371.66 0.65 316.41 -14.16 246.09 -14.16 c 216.8 -14.16 186.28 -11.31 154.54 -5.62 c 122.8 0.08 89.36 8.63 54.2 20.02 c 54.2 112.79 l 87.4 95.54 120.12 82.6 152.34 73.97 c 184.57 65.35 216.47 61.04 248.05 61.04 c 290.36 61.04 322.92 68.28 345.7 82.76 c 368.49 97.25 379.88 117.68 379.88 144.04 c 379.88 168.46 371.66 187.17 355.22 200.2 c 338.79 213.22 302.73 225.75 247.07 237.79 c 215.82 245.12 l 160.16 256.84 119.95 274.82 95.21 299.07 c 70.48 323.32 58.11 356.61 58.11 398.93 c 58.11 450.36 76.33 490.07 112.79 518.07 c 149.25 546.06 201.01 560.06 268.07 560.06 c 301.27 560.06 332.52 557.62 361.82 552.73 c 391.11 547.85 418.13 540.53 442.87 530.76 c h"],"t":[392.09,"183.11 702.15 m 183.11 546.88 l 368.16 546.88 l 368.16 477.05 l 183.11 477.05 l 183.11 180.18 l 183.11 135.58 189.21 106.93 201.42 94.24 c 213.62 81.54 238.44 75.2 275.88 75.2 c 368.16 75.2 l 368.16 0.0 l 275.88 0.0 l 206.54 0.0 158.69 12.94 132.32 38.82 c 105.96 64.7 92.77 111.82 92.77 180.18 c 92.77 477.05 l 26.86 477.05 l 26.86 546.88 l 92.77 546.88 l 92.77 702.15 l h"],"u":[633.79,"84.96 215.82 m 84.96 546.88 l 174.8 546.88 l 174.8 219.24 l 174.8 167.48 184.9 128.66 205.08 102.78 c 225.26 76.9 255.53 63.96 295.9 63.96 c 344.4 63.96 382.73 79.43 410.89 110.35 c 439.05 141.28 453.12 183.43 453.12 236.82 c 453.12 546.88 l 542.97 546.88 l 542.97 0.0 l 453.12 0.0 l 453.12 83.98 l 431.32 50.78 406.01 26.12 377.2 10.01 c 348.39 -6.1 314.94 -14.16 276.86 -14.16 c 214.03 -14.16 166.34 5.37 133.79 44.43 c 101.24 83.5 84.96 140.62 84.96 215.82 c h 311.04 560.06 m h"],"v":[591.8,"29.79 546.88 m 125.0 546.88 l 295.9 87.89 l 466.8 546.88 l 562.01 546.88 l 356.93 0.0 l 234.86 0.0 l h"],"w":[817.87,"41.99 546.88 m 131.84 546.88 l 244.14 120.12 l 355.96 546.88 l 461.91 546.88 l 574.22 120.12 l 686.04 546.88 l 775.88 546.88 l 632.81 0.0 l 526.86 0.0 l 409.18 448.24 l 291.02 0.0 l 185.06 0.0 l h"],"x":[591.8,"548.83 546.88 m 351.07 280.76 l 559.08 0.0 l 453.12 0.0 l 293.95 214.84 l 134.77 0.0 l 28.81 0.0 l 241.21 286.13 l 46.88 546.88 l 152.83 546.88 l 297.85 352.05 l 442.87 546.88 l h"],"y":[591.8,"321.78 -50.78 m 296.39 -115.89 271.65 -158.37 247.56 -178.22 c 223.47 -198.08 191.24 -208.01 150.88 -208.01 c 79.1 -208.01 l 79.1 -132.81 l 131.84 -132.81 l 156.58 -132.81 175.78 -126.95 189.45 -115.23 c 203.12 -103.52 218.26 -75.85 234.86 -32.23 c 250.98 8.79 l 29.79 546.88 l 125.0 546.88 l 295.9 119.14 l 466.8 546.88 l 562.01 546.88 l h"],"z":[524.9,"55.18 546.88 m 481.93 546.88 l 481.93 464.84 l 144.04 71.78 l 481.93 71.78 l 481.93 0.0 l 42.97 0.0 l 42.97 82.03 l 380.86 475.1 l 55.18 475.1 l h"],"{":[636.23,"511.23 -92.77 m 511.23 -163.09 l 480.96 -163.09 l 399.9 -163.09 345.62 -151.04 318.12 -126.95 c 290.61 -102.86 276.86 -54.85 276.86 17.09 c 276.86 133.79 l 276.86 182.94 268.07 216.96 250.49 235.84 c 232.91 254.72 201.01 264.16 154.79 264.16 c 125.0 264.16 l 125.0 333.98 l 154.79 333.98 l 201.33 333.98 233.32 343.34 250.73 362.06 c 268.15 380.78 276.86 414.39 276.86 462.89 c 276.86 580.08 l 276.86 652.02 290.61 699.95 318.12 723.88 c 345.62 747.8 399.9 759.77 480.96 759.77 c 511.23 759.77 l 511.23 689.94 l 478.03 689.94 l 432.13 689.94 402.18 682.78 388.18 668.46 c 374.19 654.13 367.19 624.02 367.19 578.12 c 367.19 457.03 l 367.19 405.92 359.78 368.82 344.97 345.7 c 330.16 322.59 304.85 306.97 269.04 298.83 c 305.18 290.04 330.57 274.09 345.21 250.98 c 359.86 227.86 367.19 190.92 367.19 140.14 c 367.19 19.04 l 367.19 -26.86 374.19 -56.97 388.18 -71.29 c 402.18 -85.61 432.13 -92.77 478.03 -92.77 c h"],"|":[336.91,"209.96 764.16 m 209.96 -235.84 l 126.95 -235.84 l 126.95 764.16 l h"],"}":[636.23,"125.0 -92.77 m 159.18 -92.77 l 204.75 -92.77 234.46 -85.77 248.29 -71.78 c 262.13 -57.78 269.04 -27.51 269.04 19.04 c 269.04 140.14 l 269.04 190.92 276.37 227.86 291.02 250.98 c 305.66 274.09 331.05 290.04 367.19 298.83 c 331.05 306.97 305.66 322.59 291.02 345.7 c 276.37 368.82 269.04 405.92 269.04 457.03 c 269.04 578.12 l 269.04 624.35 262.13 654.54 248.29 668.7 c 234.46 682.86 204.75 689.94 159.18 689.94 c 125.0 689.94 l 125.0 759.77 l 155.76 759.77 l 236.82 759.77 290.93 747.8 318.12 723.88 c 345.3 699.95 358.89 652.02 358.89 580.08 c 358.89 462.89 l 358.89 414.39 367.68 380.78 385.25 362.06 c 402.83 343.34 434.73 333.98 480.96 333.98 c 511.23 333.98 l 511.23 264.16 l 480.96 264.16 l 434.73 264.16 402.83 254.72 385.25 235.84 c 367.68 216.96 358.89 182.94 358.89 133.79 c 358.89 17.09 l 358.89 -54.85 345.3 -102.86 318.12 -126.95 c 290.93 -151.04 236.82 -163.09 155.76 -163.09 c 125.0 -163.09 l h"],"~":[837.89,"731.93 398.93 m 731.93 312.01 l 697.75 286.3 666.1 267.9 636.96 256.84 c 607.83 245.77 577.47 240.23 545.9 240.23 c 510.09 240.23 468.42 249.84 420.9 269.04 c 417.32 270.35 414.71 271.32 413.09 271.97 c 410.81 272.95 407.23 274.25 402.34 275.88 c 351.89 296.06 311.36 306.15 280.76 306.15 c 252.12 306.15 223.8 299.89 195.8 287.35 c 167.81 274.82 137.86 255.05 105.96 228.03 c 105.96 314.94 l 140.14 340.66 171.79 359.13 200.93 370.36 c 230.06 381.59 260.42 387.21 291.99 387.21 c 327.8 387.21 369.63 377.44 417.48 357.91 c 420.74 356.61 423.18 355.63 424.8 354.98 c 427.41 354.0 430.99 352.7 435.55 351.07 c 486.0 330.89 526.53 320.8 557.13 320.8 c 585.12 320.8 612.87 326.99 640.38 339.36 c 667.89 351.73 698.4 371.58 731.93 398.93 c h"],"А":[684.08,"341.8 631.84 m 208.01 269.04 l 476.07 269.04 l h 286.13 729.0 m 397.95 729.0 l 675.78 0.0 l 573.24 0.0 l 506.84 187.01 l 178.22 187.01 l 111.82 0.0 l 7.81 0.0 l h"],"Б":[686.04,"511.23 214.36 m 511.23 259.6 498.45 293.21 472.9 315.19 c 447.35 337.16 408.04 348.14 354.98 348.14 c 196.78 348.14 l 196.78 81.05 l 354.98 81.05 l 408.04 81.05 447.35 92.04 472.9 114.01 c 498.45 135.99 511.23 169.43 511.23 214.36 c h 563.96 729.0 m 563.96 647.95 l 196.78 647.95 l 196.78 429.2 l 359.86 429.2 l 441.57 429.2 504.56 411.46 548.83 375.98 c 593.1 340.49 615.23 286.62 615.23 214.36 c 615.23 142.42 593.83 88.7 551.03 53.22 c 508.22 17.74 444.5 0.0 359.86 0.0 c 98.14 0.0 l 98.14 729.0 l h"],"В":[686.04,"196.78 348.14 m 196.78 81.05 l 354.98 81.05 l 408.04 81.05 447.35 92.04 472.9 114.01 c 498.45 135.99 511.23 169.6 511.23 214.84 c 511.23 260.42 498.45 294.03 472.9 315.67 c 447.35 337.32 408.04 348.14 354.98 348.14 c h 196.78 647.95 m 196.78 428.22 l 342.77 428.22 l 390.95 428.22 426.84 437.26 450.44 455.32 c 474.04 473.39 485.84 500.98 485.84 538.09 c 485.84 574.87 474.04 602.38 450.44 620.61 c 426.84 638.83 390.95 647.95 342.77 647.95 c h 98.14 729.0 m 350.1 729.0 l 425.29 729.0 483.24 713.38 523.93 682.13 c 564.62 650.88 584.96 606.45 584.96 548.83 c 584.96 504.23 574.54 468.75 553.71 442.38 c 532.88 416.02 502.28 399.58 461.91 393.07 c 510.42 382.65 548.1 360.92 574.95 327.88 c 601.81 294.84 615.23 253.58 615.23 204.1 c 615.23 139.0 593.1 88.7 548.83 53.22 c 504.56 17.74 441.57 0.0 359.86 0.0 c 98.14 0.0 l h"],"Г":[609.86,"98.14 0.0 m 98.14 729.0 l 551.76 729.0 l 551.76 646.0 l 196.78 646.0 l 196.78 0.0 l h"],"Д":[781.25,"228.03 83.01 m 550.29 83.01 l 550.29 646.0 l 313.48 646.0 l 313.48 542.48 l 313.48 380.05 295.25 244.95 258.79 137.21 c 251.3 115.07 241.05 97.01 228.03 83.01 c h 83.98 83.01 m 127.6 103.52 155.6 133.3 167.97 172.36 c 199.54 272.62 215.33 412.27 215.33 591.31 c 215.33 729.0 l 648.93 729.0 l 648.93 83.01 l 731.93 83.01 l 731.93 -156.74 l 648.93 -156.74 l 648.93 0.0 l 132.32 0.0 l 132.32 -156.74 l 49.32 -156.74 l 49.32 83.01 l h"],"Е":[631.84,"98.14 729.0 m 559.08 729.0 l 559.08 646.0 l 196.78 646.0 l 196.78 430.18 l 543.95 430.18 l 543.95 347.17 l 196.78 347.17 l 196.78 83.01 l 567.87 83.01 l 567.87 0.0 l 98.14 0.0 l h"],"Ж":[1077.15,"489.26 729.0 m 587.89 729.0 l 587.89 368.65 l 920.9 729.0 l 1040.53 729.0 l 774.41 441.41 l 1057.62 0.0 l 954.59 0.0 l 713.87 375.49 l 587.89 239.26 l 587.89 0.0 l 489.26 0.0 l 489.26 239.26 l 363.28 375.49 l 122.56 0.0 l 19.53 0.0 l 302.73 441.41 l 36.62 729.0 l 156.25 729.0 l 489.26 368.65 l h"],"З":[641.11,"285.64 742.19 m 365.72 742.19 431.15 725.18 481.93 691.16 c 532.71 657.15 558.11 611.17 558.11 553.22 c 558.11 512.86 546.55 478.76 523.44 450.93 c 500.33 423.1 467.45 403.81 424.8 393.07 c 472.01 382.98 508.87 361.98 535.4 330.08 c 561.93 298.18 575.2 258.79 575.2 211.91 c 575.2 137.04 546.31 80.65 488.53 42.72 c 430.75 4.8 363.12 -14.16 285.64 -14.16 c 245.93 -14.16 202.96 -8.79 156.74 1.95 c 110.51 12.7 80.24 22.62 65.92 31.74 c 65.92 133.3 l 115.72 104.33 154.38 86.34 181.88 79.35 c 209.39 72.35 243.33 68.85 283.69 68.85 c 344.89 68.85 392.42 80.57 426.27 104.0 c 460.12 127.44 477.05 163.41 477.05 211.91 c 477.05 254.88 462.0 288.49 431.88 312.74 c 401.77 337.0 354.98 349.12 291.5 349.12 c 191.89 349.12 l 191.89 430.18 l 295.41 430.18 l 353.68 430.18 395.67 439.86 421.39 459.23 c 447.1 478.6 459.96 506.51 459.96 542.97 c 459.96 580.4 446.7 609.13 420.17 629.15 c 393.64 649.17 348.14 659.18 283.69 659.18 c 240.07 659.18 210.77 657.23 195.8 653.32 c 180.83 649.41 139.97 634.93 73.24 609.86 c 73.24 706.05 l 110.03 719.08 147.62 728.35 186.04 733.89 c 224.45 739.42 257.65 742.19 285.64 742.19 c h"],"И":[748.05,"649.9 729.0 m 649.9 0.0 l 554.2 0.0 l 554.2 609.86 l 230.96 0.0 l 98.14 0.0 l 98.14 729.0 l 193.85 729.0 l 193.85 119.14 l 517.09 729.0 l h"],"Й":[748.05,"649.9 729.0 m 649.9 0.0 l 554.2 0.0 l 554.2 609.86 l 230.96 0.0 l 98.14 0.0 l 98.14 729.0 l 193.85 729.0 l 193.85 119.14 l 517.09 729.0 l h 216.8 928.22 m 274.41 928.22 l 278.65 910.64 288.82 897.22 304.93 887.94 c 321.04 878.66 342.61 874.02 369.63 874.02 c 396.32 874.02 417.56 878.5 433.35 887.45 c 449.14 896.4 459.64 909.99 464.84 928.22 c 522.46 928.22 l 519.21 889.49 504.56 860.11 478.52 840.09 c 452.47 820.07 416.18 810.06 369.63 810.06 c 322.75 810.06 286.38 819.99 260.5 839.84 c 234.62 859.7 220.05 889.16 216.8 928.22 c h"],"К":[709.96,"98.14 729.0 m 196.78 729.0 l 196.78 368.65 l 549.32 729.0 l 675.78 729.0 l 394.04 440.92 l 690.43 0.0 l 583.01 0.0 l 330.08 375.49 l 196.78 239.26 l 196.78 0.0 l 98.14 0.0 l h"],"Л":[751.95,"41.02 0.0 m 41.02 83.01 l 111.65 98.31 157.06 132.65 177.25 186.04 c 205.57 270.02 219.73 409.67 219.73 604.98 c 219.73 729.0 l 653.32 729.0 l 653.32 0.0 l 554.69 0.0 l 554.69 646.0 l 317.87 646.0 l 317.87 556.15 l 317.87 371.91 301.27 236.82 268.07 150.88 c 236.17 68.52 160.48 18.23 41.02 0.0 c h"],"М":[862.79,"98.14 729.0 m 245.12 729.0 l 431.15 232.91 l 618.16 729.0 l 765.14 729.0 l 765.14 0.0 l 668.95 0.0 l 668.95 640.14 l 480.96 140.14 l 381.84 140.14 l 193.85 640.14 l 193.85 0.0 l 98.14 0.0 l h"],"Н":[751.95,"98.14 729.0 m 196.78 729.0 l 196.78 430.18 l 555.18 430.18 l 555.18 729.0 l 653.81 729.0 l 653.81 0.0 l 555.18 0.0 l 555.18 347.17 l 196.78 347.17 l 196.78 0.0 l 98.14 0.0 l h"],"О":[787.11,"394.04 662.11 m 322.43 662.11 265.54 635.42 223.39 582.03 c 181.23 528.65 160.16 455.89 160.16 363.77 c 160.16 271.97 181.23 199.38 223.39 146.0 c 265.54 92.61 322.43 65.92 394.04 65.92 c 465.66 65.92 522.38 92.61 564.21 146.0 c 606.04 199.38 626.95 271.97 626.95 363.77 c 626.95 455.89 606.04 528.65 564.21 582.03 c 522.38 635.42 465.66 662.11 394.04 662.11 c h 394.04 742.19 m 496.26 742.19 577.96 707.93 639.16 639.4 c 700.36 570.88 730.96 479.0 730.96 363.77 c 730.96 248.86 700.36 157.15 639.16 88.62 c 577.96 20.1 496.26 -14.16 394.04 -14.16 c 291.5 -14.16 209.55 20.02 148.19 88.38 c 86.83 156.74 56.15 248.54 56.15 363.77 c 56.15 479.0 86.83 570.88 148.19 639.4 c 209.55 707.93 291.5 742.19 394.04 742.19 c h"],"П":[751.95,"653.81 729.0 m 653.81 0.0 l 555.18 0.0 l 555.18 646.0 l 196.78 646.0 l 196.78 0.0 l 98.14 0.0 l 98.14 729.0 l h"],"Р":[603.03,"196.78 647.95 m 196.78 374.02 l 320.8 374.02 l 366.7 374.02 402.18 385.9 427.25 409.67 c 452.31 433.43 464.84 467.29 464.84 511.23 c 464.84 554.85 452.31 588.54 427.25 612.3 c 402.18 636.07 366.7 647.95 320.8 647.95 c h 98.14 729.0 m 320.8 729.0 l 402.51 729.0 464.27 710.53 506.1 673.58 c 547.93 636.64 568.85 582.52 568.85 511.23 c 568.85 439.29 547.93 384.93 506.1 348.14 c 464.27 311.36 402.51 292.97 320.8 292.97 c 196.78 292.97 l 196.78 0.0 l 98.14 0.0 l h"],"С":[698.24,"644.04 672.85 m 644.04 568.85 l 610.84 599.77 575.44 622.88 537.84 638.18 c 500.24 653.48 460.29 661.13 417.97 661.13 c 334.64 661.13 270.83 635.66 226.56 584.72 c 182.29 533.77 160.16 460.12 160.16 363.77 c 160.16 267.74 182.29 194.25 226.56 143.31 c 270.83 92.37 334.64 66.89 417.97 66.89 c 460.29 66.89 500.24 74.54 537.84 89.84 c 575.44 105.14 610.84 128.26 644.04 159.18 c 644.04 56.15 l 609.54 32.71 573.0 15.14 534.42 3.42 c 495.85 -8.3 455.08 -14.16 412.11 -14.16 c 301.76 -14.16 214.84 19.61 151.37 87.16 c 87.89 154.7 56.15 246.91 56.15 363.77 c 56.15 480.96 87.89 573.32 151.37 640.87 c 214.84 708.41 301.76 742.19 412.11 742.19 c 455.73 742.19 496.83 736.41 535.4 724.85 c 573.97 713.3 610.19 695.96 644.04 672.85 c h"],"Т":[610.84,"-2.93 729.0 m 613.77 729.0 l 613.77 646.0 l 354.98 646.0 l 354.98 0.0 l 255.86 0.0 l 255.86 646.0 l -2.93 646.0 l h"],"У":[609.38,"319.82 88.38 m 312.99 72.1 304.36 57.78 293.95 45.41 c 268.23 15.14 214.52 0.0 132.81 0.0 c 95.21 0.0 l 95.21 83.01 l 125.98 83.01 l 164.71 83.01 191.57 87.4 206.54 96.19 c 215.66 101.73 223.14 111.33 229.0 125.0 c 250.98 176.76 l 17.09 729.0 l 123.05 729.0 l 304.2 301.27 l 486.33 729.0 l 592.29 729.0 l h"],"Ф":[860.84,"381.35 579.1 m 310.71 572.59 256.67 552.73 219.24 519.53 c 181.8 486.33 163.09 437.66 163.09 373.54 c 163.09 309.41 181.8 260.82 219.24 227.78 c 256.67 194.74 310.71 174.97 381.35 168.46 c h 480.47 168.46 m 551.11 174.97 604.98 194.74 642.09 227.78 c 679.2 260.82 697.75 309.41 697.75 373.54 c 697.75 437.66 679.2 486.33 642.09 519.53 c 604.98 552.73 551.11 572.59 480.47 579.1 c h 381.35 86.91 m 278.16 94.4 198.65 122.48 142.82 171.14 c 87.0 219.81 59.08 287.27 59.08 373.54 c 59.08 459.8 87.0 527.43 142.82 576.42 c 198.65 625.41 278.16 653.65 381.35 661.13 c 381.35 729.0 l 480.47 729.0 l 480.47 661.13 l 583.66 653.65 663.0 625.57 718.51 576.9 c 774.01 528.24 801.76 460.45 801.76 373.54 c 801.76 287.27 774.01 219.81 718.51 171.14 c 663.0 122.48 583.66 94.4 480.47 86.91 c 480.47 0.0 l 381.35 0.0 l h"],"Х":[685.06,"62.99 729.0 m 168.95 729.0 l 350.1 458.01 l 532.23 729.0 l 638.18 729.0 l 403.81 378.91 l 653.81 0.0 l 547.85 0.0 l 342.77 310.06 l 136.23 0.0 l 29.79 0.0 l 290.04 389.16 l h"],"Ц":[776.37,"653.81 0.0 m 98.14 0.0 l 98.14 729.0 l 196.78 729.0 l 196.78 83.01 l 555.18 83.01 l 555.18 729.0 l 653.81 729.0 l 653.81 83.01 l 736.82 83.01 l 736.82 -156.74 l 653.81 -156.74 l h"],"Ч":[685.55,"488.28 0.0 m 488.28 298.83 l 284.67 298.83 l 224.12 298.83 175.78 317.79 139.65 355.71 c 103.52 393.64 85.45 451.33 85.45 528.81 c 85.45 729.0 l 183.59 729.0 l 183.59 536.62 l 183.59 484.86 193.68 446.13 213.87 420.41 c 234.05 394.69 264.32 381.84 304.69 381.84 c 488.28 381.84 l 488.28 729.0 l 587.4 729.0 l 587.4 0.0 l h"],"Ш":[1069.34,"583.98 83.01 m 872.56 83.01 l 872.56 729.0 l 971.19 729.0 l 971.19 0.0 l 98.14 0.0 l 98.14 729.0 l 196.78 729.0 l 196.78 83.01 l 485.35 83.01 l 485.35 729.0 l 583.98 729.0 l h"],"Щ":[1093.75,"971.19 0.0 m 98.14 0.0 l 98.14 729.0 l 196.78 729.0 l 196.78 83.01 l 485.35 83.01 l 485.35 729.0 l 583.98 729.0 l 583.98 83.01 l 872.56 83.01 l 872.56 729.0 l 971.19 729.0 l 971.19 83.01 l 1054.2 83.01 l 1054.2 -156.74 l 971.19 -156.74 l h"],"Ъ":[832.52,"244.63 0.0 m 244.63 646.0 l 29.3 646.0 l 29.3 729.0 l 343.26 729.0 l 343.26 429.2 l 506.35 429.2 l 588.05 429.2 651.04 411.46 695.31 375.98 c 739.58 340.49 761.72 286.62 761.72 214.36 c 761.72 142.42 739.58 88.7 695.31 53.22 c 651.04 17.74 588.05 0.0 506.35 0.0 c h 657.71 214.36 m 657.71 259.6 644.86 293.29 619.14 315.43 c 593.75 337.24 554.52 348.14 501.46 348.14 c 343.26 348.14 l 343.26 81.05 l 501.46 81.05 l 553.87 81.05 593.1 92.12 619.14 114.26 c 644.86 136.07 657.71 169.43 657.71 214.36 c h"],"Ы":[882.32,"511.23 214.36 m 511.23 259.6 498.37 293.29 472.66 315.43 c 447.27 337.24 408.04 348.14 354.98 348.14 c 196.78 348.14 l 196.78 81.05 l 354.98 81.05 l 408.04 81.05 447.27 92.12 472.66 114.26 c 498.37 136.07 511.23 169.43 511.23 214.36 c h 98.14 729.0 m 196.78 729.0 l 196.78 429.2 l 359.86 429.2 l 441.57 429.2 504.56 411.46 548.83 375.98 c 593.1 340.49 615.23 286.62 615.23 214.36 c 615.23 142.42 593.1 88.7 548.83 53.22 c 504.56 17.74 441.57 0.0 359.86 0.0 c 98.14 0.0 l h 685.55 729.0 m 784.18 729.0 l 784.18 0.0 l 685.55 0.0 l h"],"Ь":[686.04,"511.23 214.36 m 511.23 259.6 498.37 293.29 472.66 315.43 c 447.27 337.24 408.04 348.14 354.98 348.14 c 196.78 348.14 l 196.78 81.05 l 354.98 81.05 l 408.04 81.05 447.27 92.12 472.66 114.26 c 498.37 136.07 511.23 169.43 511.23 214.36 c h 98.14 729.0 m 196.78 729.0 l 196.78 429.2 l 359.86 429.2 l 441.57 429.2 504.56 411.46 548.83 375.98 c 593.1 340.49 615.23 286.62 615.23 214.36 c 615.23 142.42 593.1 88.7 548.83 53.22 c 504.56 17.74 441.57 0.0 359.86 0.0 c 98.14 0.0 l h"],"Э":[698.24,"54.2 159.18 m 122.88 97.66 198.89 66.89 282.23 66.89 c 368.16 66.89 430.5 90.01 469.24 136.23 c 507.98 182.45 530.92 244.47 538.09 322.27 c 148.44 322.27 l 148.44 405.27 l 538.09 405.27 l 530.92 483.07 507.98 545.17 469.24 591.55 c 430.5 637.94 368.16 661.13 282.23 661.13 c 198.89 661.13 122.88 630.37 54.2 568.85 c 54.2 672.85 l 121.91 719.08 199.87 742.19 288.09 742.19 c 397.14 742.19 483.4 708.41 546.88 640.87 c 610.35 573.32 642.09 481.12 642.09 364.26 c 642.09 247.07 610.35 154.7 546.88 87.16 c 483.4 19.61 397.14 -14.16 288.09 -14.16 c 201.17 -14.16 123.21 9.28 54.2 56.15 c h"],"Ю":[1079.59,"686.52 662.11 m 614.91 662.11 557.94 635.42 515.62 582.03 c 473.63 528.65 452.64 455.89 452.64 363.77 c 452.64 271.97 473.63 199.38 515.62 146.0 c 557.94 92.61 614.91 65.92 686.52 65.92 c 758.14 65.92 814.78 92.61 856.45 146.0 c 898.44 199.38 919.43 271.97 919.43 363.77 c 919.43 455.89 898.44 528.65 856.45 582.03 c 814.78 635.42 758.14 662.11 686.52 662.11 c h 350.1 405.76 m 354.65 496.91 386.23 575.85 444.82 642.58 c 503.42 708.98 583.98 742.19 686.52 742.19 c 788.74 742.19 870.44 708.01 931.64 639.65 c 992.84 570.96 1023.44 479.0 1023.44 363.77 c 1023.44 248.86 992.84 157.23 931.64 88.87 c 870.44 20.18 788.74 -14.16 686.52 -14.16 c 583.98 -14.16 503.42 19.21 444.82 85.94 c 386.23 152.67 354.65 231.61 350.1 322.75 c 201.66 322.75 l 201.66 0.0 l 103.03 0.0 l 103.03 729.0 l 201.66 729.0 l 201.66 405.76 l h"],"Я":[694.82,"200.68 519.04 m 200.68 476.4 212.81 444.09 237.06 422.12 c 261.31 400.15 297.2 389.16 344.73 389.16 c 498.05 389.16 l 498.05 647.95 l 344.73 647.95 l 297.2 647.95 261.31 637.13 237.06 615.48 c 212.81 593.83 200.68 561.69 200.68 519.04 c h 66.41 0.0 m 265.62 318.85 l 233.07 327.31 195.96 345.3 154.3 372.8 c 112.63 400.31 91.8 449.06 91.8 519.04 c 91.8 586.1 112.96 637.86 155.27 674.32 c 197.59 710.77 260.74 729.0 344.73 729.0 c 596.68 729.0 l 596.68 0.0 l 498.05 0.0 l 498.05 308.11 l 366.21 308.11 l 173.83 0.0 l h"],"а":[612.79,"342.77 274.9 m 270.18 274.9 219.89 266.6 191.89 250.0 c 163.9 233.4 149.9 205.08 149.9 165.04 c 149.9 133.14 160.4 107.83 181.4 89.11 c 202.39 70.39 230.96 61.04 267.09 61.04 c 316.89 61.04 356.85 78.69 386.96 114.01 c 417.07 149.33 432.13 196.29 432.13 254.88 c 432.13 274.9 l h 521.97 312.01 m 521.97 0.0 l 432.13 0.0 l 432.13 83.01 l 411.62 49.8 386.07 25.31 355.47 9.52 c 324.87 -6.27 287.43 -14.16 243.16 -14.16 c 187.17 -14.16 142.66 1.55 109.62 32.96 c 76.58 64.37 60.06 106.45 60.06 159.18 c 60.06 220.7 80.65 267.09 121.83 298.34 c 163.0 329.59 224.45 345.21 306.15 345.21 c 432.13 345.21 l 432.13 354.0 l 432.13 395.35 418.54 427.33 391.36 449.95 c 364.18 472.57 326.01 483.89 276.86 483.89 c 245.61 483.89 215.17 480.14 185.55 472.66 c 155.92 465.17 127.44 453.94 100.1 438.96 c 100.1 521.97 l 132.98 534.67 164.88 544.19 195.8 550.54 c 226.73 556.88 256.84 560.06 286.13 560.06 c 365.23 560.06 424.32 539.55 463.38 498.54 c 502.44 457.52 521.97 395.35 521.97 312.01 c h"],"б":[616.7,"311.04 560.06 m 389.16 560.06 450.52 534.67 495.12 483.89 c 539.71 433.11 562.01 362.79 562.01 272.95 c 562.01 183.43 539.71 113.2 495.12 62.26 c 450.52 11.31 389.16 -14.16 311.04 -14.16 c 232.58 -14.16 171.71 10.58 128.42 60.06 c 85.12 109.54 62.34 180.5 60.06 272.95 c 57.13 384.77 l 55.5 423.5 54.69 449.54 54.69 462.89 c 54.69 514.97 64.13 560.22 83.01 598.63 c 112.63 658.85 153.08 701.99 204.35 728.03 c 255.62 754.07 324.22 767.42 410.16 768.07 c 449.87 768.39 478.52 771.32 496.09 776.86 c 521.0 705.57 l 505.05 699.06 489.75 695.64 475.1 695.31 c 353.03 687.01 l 312.01 684.08 279.13 675.46 254.39 661.13 c 189.62 623.05 154.13 579.1 147.95 529.3 c 144.53 501.95 l 186.85 540.69 242.35 560.06 311.04 560.06 c h 311.04 483.89 m 262.86 483.89 224.77 465.09 196.78 427.49 c 168.78 389.89 154.79 338.38 154.79 272.95 c 154.79 207.52 168.7 156.01 196.53 118.41 c 224.37 80.81 262.53 62.01 311.04 62.01 c 358.89 62.01 396.81 80.89 424.8 118.65 c 452.8 156.41 466.8 207.85 466.8 272.95 c 466.8 337.73 452.8 389.08 424.8 427.0 c 396.81 464.93 358.89 483.89 311.04 483.89 c h"],"в":[589.36,"180.66 251.95 m 180.66 71.78 l 308.59 71.78 l 349.61 71.78 380.86 79.51 402.34 94.97 c 423.83 110.43 434.57 132.81 434.57 162.11 c 434.57 191.41 423.83 213.7 402.34 229.0 c 380.86 244.3 349.61 251.95 308.59 251.95 c h 180.66 475.1 m 180.66 323.73 l 298.83 323.73 l 332.68 323.73 360.35 330.49 381.84 343.99 c 403.32 357.5 414.06 376.3 414.06 400.39 c 414.06 424.48 403.32 442.95 381.84 455.81 c 360.35 468.67 332.68 475.1 298.83 475.1 c h 90.82 546.88 m 304.69 546.88 l 368.82 546.88 418.13 535.16 452.64 511.72 c 487.14 488.28 504.39 454.92 504.39 411.62 c 504.39 378.09 495.61 351.48 478.03 331.79 c 460.45 312.09 434.41 299.8 399.9 294.92 c 441.24 287.11 473.31 270.83 496.09 246.09 c 518.88 221.35 530.27 190.43 530.27 153.32 c 530.27 104.49 511.47 66.73 473.88 40.04 c 436.28 13.35 382.65 0.0 312.99 0.0 c 90.82 0.0 l h"],"г":[525.39,"90.82 0.0 m 90.82 546.88 l 476.56 546.88 l 476.56 475.1 l 181.15 475.1 l 181.15 0.0 l h"],"д":[691.41,"216.31 71.78 m 477.05 71.78 l 477.05 475.1 l 288.09 475.1 l 288.09 406.74 l 288.09 272.62 268.88 169.76 230.47 98.14 c h 85.94 71.78 m 115.56 84.8 136.88 105.14 149.9 132.81 c 181.8 201.5 197.75 305.01 197.75 443.36 c 197.75 546.88 l 567.38 546.88 l 567.38 71.78 l 639.16 71.78 l 639.16 -138.18 l 567.38 -138.18 l 567.38 0.0 l 124.02 0.0 l 124.02 -138.18 l 52.25 -138.18 l 52.25 71.78 l h"],"е":[615.23,"562.01 295.9 m 562.01 251.95 l 148.93 251.95 l 152.83 190.1 171.47 142.99 204.83 110.6 c 238.2 78.21 284.67 62.01 344.24 62.01 c 378.74 62.01 412.19 66.24 444.58 74.71 c 476.97 83.17 509.11 95.87 541.02 112.79 c 541.02 27.83 l 508.79 14.16 475.75 3.74 441.89 -3.42 c 408.04 -10.58 373.7 -14.16 338.87 -14.16 c 251.63 -14.16 182.54 11.23 131.59 62.01 c 80.65 112.79 55.18 181.48 55.18 268.07 c 55.18 357.58 79.35 428.63 127.69 481.2 c 176.03 533.77 241.21 560.06 323.24 560.06 c 396.81 560.06 455.0 536.38 497.8 489.01 c 540.61 441.65 562.01 377.28 562.01 295.9 c h 472.17 322.27 m 471.52 371.42 457.76 410.64 430.91 439.94 c 404.05 469.24 368.49 483.89 324.22 483.89 c 274.09 483.89 233.97 469.73 203.86 441.41 c 173.75 413.09 156.41 373.21 151.86 321.78 c h"],"ж":[900.88,"405.76 546.88 m 495.12 546.88 l 495.12 290.04 l 733.89 546.88 l 838.38 546.88 l 642.09 336.43 l 866.7 0.0 l 770.51 0.0 l 586.43 276.37 l 495.12 178.22 l 495.12 0.0 l 405.76 0.0 l 405.76 178.22 l 314.45 276.37 l 130.37 0.0 l 34.18 0.0 l 258.79 336.43 l 62.5 546.88 l 166.99 546.88 l 405.76 290.04 l h"],"з":[531.74,"344.73 294.92 m 385.09 287.11 416.5 271.32 438.96 247.56 c 461.43 223.8 472.66 194.34 472.66 159.18 c 472.66 102.86 451.66 59.9 409.67 30.27 c 367.68 0.65 307.94 -14.16 230.47 -14.16 c 204.43 -14.16 177.65 -11.88 150.15 -7.32 c 122.64 -2.77 94.24 4.07 64.94 13.18 c 64.94 96.68 l 88.05 84.64 113.44 75.6 141.11 69.58 c 168.78 63.56 197.75 60.55 228.03 60.55 c 277.18 60.55 315.51 69.66 343.02 87.89 c 370.52 106.12 384.28 129.88 384.28 159.18 c 384.28 187.83 372.07 210.86 347.66 228.27 c 323.24 245.69 288.74 254.39 244.14 254.39 c 171.88 254.39 l 171.88 328.61 l 247.56 328.61 l 285.32 328.61 315.19 335.86 337.16 350.34 c 359.13 364.83 370.12 383.46 370.12 406.25 c 370.12 427.08 358.81 444.99 336.18 459.96 c 313.56 474.93 282.88 482.42 244.14 482.42 c 221.03 482.42 196.37 480.31 170.17 476.07 c 143.96 471.84 115.07 465.01 83.5 455.57 c 83.5 537.11 l 115.4 544.92 145.18 550.78 172.85 554.69 c 200.52 558.59 226.73 560.55 251.46 560.55 c 315.27 560.55 365.64 547.77 402.59 522.22 c 439.53 496.66 458.01 460.94 458.01 415.04 c 458.01 384.77 448.24 359.13 428.71 338.13 c 409.18 317.14 381.18 302.73 344.73 294.92 c h"],"и":[649.9,"559.08 546.88 m 559.08 0.0 l 469.73 0.0 l 469.73 438.96 l 206.05 0.0 l 90.82 0.0 l 90.82 546.88 l 180.18 546.88 l 180.18 108.89 l 443.36 546.88 l h"],"й":[649.9,"559.08 546.88 m 559.08 0.0 l 469.73 0.0 l 469.73 438.96 l 206.05 0.0 l 90.82 0.0 l 90.82 546.88 l 180.18 546.88 l 180.18 108.89 l 443.36 546.88 l h 172.36 759.77 m 229.98 759.77 l 233.56 735.35 243.25 717.04 259.03 704.83 c 274.82 692.63 296.88 686.52 325.2 686.52 c 353.19 686.52 375.0 692.55 390.62 704.59 c 406.25 716.63 416.18 735.03 420.41 759.77 c 478.03 759.77 l 474.77 713.22 460.29 678.22 434.57 654.79 c 408.85 631.35 372.4 619.63 325.2 619.63 c 277.99 619.63 241.54 631.35 215.82 654.79 c 190.1 678.22 175.62 713.22 172.36 759.77 c h"],"к":[604.0,"90.82 546.88 m 180.18 546.88 l 180.18 290.04 l 433.59 546.88 l 543.95 546.88 l 334.96 335.45 l 570.8 0.0 l 470.21 0.0 l 276.37 275.88 l 180.18 178.22 l 180.18 0.0 l 90.82 0.0 l h"],"л":[639.16,"37.11 0.0 m 37.11 74.71 l 96.35 83.82 135.09 108.89 153.32 149.9 c 175.46 207.52 186.52 310.06 186.52 457.52 c 186.52 546.88 l 556.15 546.88 l 556.15 0.0 l 466.31 0.0 l 466.31 475.1 l 276.37 475.1 l 276.37 420.9 l 276.37 280.27 262.04 178.39 233.4 115.23 c 202.8 47.85 137.37 9.44 37.11 0.0 c h"],"м":[754.39,"90.82 546.88 m 222.17 546.88 l 377.44 180.66 l 533.2 546.88 l 663.57 546.88 l 663.57 0.0 l 573.24 0.0 l 573.24 460.94 l 422.36 104.98 l 332.52 104.98 l 181.15 460.94 l 181.15 0.0 l 90.82 0.0 l h"],"н":[653.81,"90.82 546.88 m 181.15 546.88 l 181.15 323.73 l 472.66 323.73 l 472.66 546.88 l 562.99 546.88 l 562.99 0.0 l 472.66 0.0 l 472.66 251.95 l 181.15 251.95 l 181.15 0.0 l 90.82 0.0 l h"],"о":[611.82,"306.15 483.89 m 257.98 483.89 219.89 465.09 191.89 427.49 c 163.9 389.89 149.9 338.38 149.9 272.95 c 149.9 207.52 163.82 156.01 191.65 118.41 c 219.48 80.81 257.65 62.01 306.15 62.01 c 354.0 62.01 391.93 80.89 419.92 118.65 c 447.92 156.41 461.91 207.85 461.91 272.95 c 461.91 337.73 447.92 389.08 419.92 427.0 c 391.93 464.93 354.0 483.89 306.15 483.89 c h 306.15 560.06 m 384.28 560.06 445.64 534.67 490.23 483.89 c 534.83 433.11 557.13 362.79 557.13 272.95 c 557.13 183.43 534.83 113.2 490.23 62.26 c 445.64 11.31 384.28 -14.16 306.15 -14.16 c 227.7 -14.16 166.26 11.31 121.83 62.26 c 77.39 113.2 55.18 183.43 55.18 272.95 c 55.18 362.79 77.39 433.11 121.83 483.89 c 166.26 534.67 227.7 560.06 306.15 560.06 c h"],"п":[653.81,"562.99 546.88 m 562.99 0.0 l 472.66 0.0 l 472.66 475.1 l 181.15 475.1 l 181.15 0.0 l 90.82 0.0 l 90.82 546.88 l h"],"р":[634.77,"181.15 82.03 m 181.15 -208.01 l 90.82 -208.01 l 90.82 546.88 l 181.15 546.88 l 181.15 463.87 l 200.03 496.42 223.88 520.59 252.69 536.38 c 281.49 552.16 315.92 560.06 355.96 560.06 c 422.36 560.06 476.32 533.69 517.82 480.96 c 559.33 428.22 580.08 358.89 580.08 272.95 c 580.08 187.01 559.33 117.68 517.82 64.94 c 476.32 12.21 422.36 -14.16 355.96 -14.16 c 315.92 -14.16 281.49 -6.27 252.69 9.52 c 223.88 25.31 200.03 49.48 181.15 82.03 c h 486.82 272.95 m 486.82 339.03 473.23 390.87 446.04 428.47 c 418.86 466.06 381.51 484.86 333.98 484.86 c 286.46 484.86 249.1 466.06 221.92 428.47 c 194.74 390.87 181.15 339.03 181.15 272.95 c 181.15 206.87 194.74 155.03 221.92 117.43 c 249.1 79.83 286.46 61.04 333.98 61.04 c 381.51 61.04 418.86 79.83 446.04 117.43 c 473.23 155.03 486.82 206.87 486.82 272.95 c h"],"с":[549.8,"487.79 525.88 m 487.79 441.89 l 462.4 455.89 436.93 466.39 411.38 473.39 c 385.82 480.39 360.03 483.89 333.98 483.89 c 275.72 483.89 230.47 465.41 198.24 428.47 c 166.02 391.52 149.9 339.68 149.9 272.95 c 149.9 206.22 166.02 154.38 198.24 117.43 c 230.47 80.49 275.72 62.01 333.98 62.01 c 360.03 62.01 385.82 65.51 411.38 72.51 c 436.93 79.51 462.4 90.01 487.79 104.0 c 487.79 21.0 l 462.73 9.28 436.77 0.49 409.91 -5.37 c 383.06 -11.23 354.49 -14.16 324.22 -14.16 c 241.86 -14.16 176.43 11.72 127.93 63.48 c 79.43 115.23 55.18 185.06 55.18 272.95 c 55.18 362.14 79.67 432.29 128.66 483.4 c 177.65 534.51 244.79 560.06 330.08 560.06 c 357.75 560.06 384.77 557.21 411.13 551.51 c 437.5 545.82 463.05 537.27 487.79 525.88 c h"],"т":[582.52,"29.3 546.88 m 553.22 546.88 l 553.22 475.1 l 335.45 475.1 l 335.45 0.0 l 247.07 0.0 l 247.07 475.1 l 29.3 475.1 l h"],"у":[591.8,"321.78 -50.78 m 296.39 -115.89 271.65 -158.37 247.56 -178.22 c 223.47 -198.08 191.24 -208.01 150.88 -208.01 c 79.1 -208.01 l 79.1 -132.81 l 131.84 -132.81 l 156.58 -132.81 175.78 -126.95 189.45 -115.23 c 203.12 -103.52 218.26 -75.85 234.86 -32.23 c 250.98 8.79 l 29.79 546.88 l 125.0 546.88 l 295.9 119.14 l 466.8 546.88 l 562.01 546.88 l h"],"ф":[854.98,"147.95 272.95 m 147.95 196.45 159.75 142.01 183.35 109.62 c 206.95 77.23 238.77 61.04 278.81 61.04 c 310.71 61.04 345.21 88.38 382.32 143.07 c 382.32 402.83 l 345.21 457.52 310.71 484.86 278.81 484.86 c 238.77 484.86 206.95 468.67 183.35 436.28 c 159.75 403.89 147.95 349.45 147.95 272.95 c h 382.32 -208.01 m 382.32 69.82 l 363.77 39.23 343.83 17.58 322.51 4.88 c 301.19 -7.81 277.02 -14.16 250.0 -14.16 c 195.64 -14.16 149.5 10.99 111.57 61.28 c 73.65 111.57 54.69 181.48 54.69 271.0 c 54.69 360.51 73.65 431.07 111.57 482.67 c 149.5 534.26 195.64 560.06 250.0 560.06 c 277.02 560.06 301.19 553.87 322.51 541.5 c 343.83 529.13 363.77 507.65 382.32 477.05 c 382.32 729.0 l 472.66 729.0 l 472.66 477.05 l 491.21 507.65 511.15 529.13 532.47 541.5 c 553.79 553.87 577.96 560.06 604.98 560.06 c 659.34 560.06 705.49 534.26 743.41 482.67 c 781.33 431.07 800.29 360.51 800.29 271.0 c 800.29 181.48 781.33 111.57 743.41 61.28 c 705.49 10.99 659.34 -14.16 604.98 -14.16 c 577.96 -14.16 553.79 -7.81 532.47 4.88 c 511.15 17.58 491.21 39.23 472.66 69.82 c 472.66 -208.01 l h 707.03 272.95 m 707.03 349.45 695.23 403.89 671.63 436.28 c 648.03 468.67 616.21 484.86 576.17 484.86 c 544.27 484.86 509.77 457.52 472.66 402.83 c 472.66 143.07 l 509.77 88.38 544.27 61.04 576.17 61.04 c 616.21 61.04 648.03 77.23 671.63 109.62 c 695.23 142.01 707.03 196.45 707.03 272.95 c h"],"х":[591.8,"548.83 546.88 m 351.07 280.76 l 559.08 0.0 l 453.12 0.0 l 293.95 214.84 l 134.77 0.0 l 28.81 0.0 l 241.21 286.13 l 46.88 546.88 l 152.83 546.88 l 297.85 352.05 l 442.87 546.88 l h"],"ц":[680.66,"562.99 0.0 m 90.82 0.0 l 90.82 546.88 l 181.15 546.88 l 181.15 71.78 l 472.66 71.78 l 472.66 546.88 l 562.99 546.88 l 562.99 71.78 l 634.77 71.78 l 634.77 -138.18 l 562.99 -138.18 l h"],"ч":[590.82,"410.16 0.0 m 410.16 229.98 l 242.68 229.98 l 192.87 229.98 151.37 245.44 118.16 276.37 c 88.22 304.36 73.24 348.31 73.24 408.2 c 73.24 546.88 l 163.09 546.88 l 163.09 416.5 l 163.09 378.42 171.55 349.77 188.48 330.57 c 205.73 311.36 231.28 301.76 265.14 301.76 c 410.16 301.76 l 410.16 546.88 l 500.0 546.88 l 500.0 0.0 l h"],"ш":[915.04,"502.44 71.78 m 733.89 71.78 l 733.89 546.88 l 824.22 546.88 l 824.22 0.0 l 90.82 0.0 l 90.82 546.88 l 181.15 546.88 l 181.15 71.78 l 412.11 71.78 l 412.11 546.88 l 502.44 546.88 l h"],"щ":[941.89,"824.22 0.0 m 90.82 0.0 l 90.82 546.88 l 181.15 546.88 l 181.15 71.78 l 412.11 71.78 l 412.11 546.88 l 502.44 546.88 l 502.44 71.78 l 733.89 71.78 l 733.89 546.88 l 824.22 546.88 l 824.22 71.78 l 896.0 71.78 l 896.0 -138.18 l 824.22 -138.18 l h"],"ъ":[706.54,"430.18 323.73 m 499.84 323.73 553.47 310.47 591.06 283.94 c 628.66 257.41 647.46 216.8 647.46 162.11 c 647.46 107.42 628.66 66.73 591.06 40.04 c 553.47 13.35 499.84 0.0 430.18 0.0 c 207.52 0.0 l 207.52 475.1 l 30.27 475.1 l 30.27 546.88 l 297.85 546.88 l 297.85 323.73 l h 426.27 251.95 m 297.85 251.95 l 297.85 71.78 l 426.27 71.78 l 467.29 71.78 498.45 79.51 519.78 94.97 c 541.1 110.43 551.76 132.81 551.76 162.11 c 551.76 191.41 541.1 213.7 519.78 229.0 c 498.45 244.3 467.29 251.95 426.27 251.95 c h"],"ы":[789.55,"610.84 546.88 m 700.68 546.88 l 700.68 0.0 l 610.84 0.0 l h 655.76 560.06 m h 434.57 162.11 m 434.57 191.41 423.91 213.7 402.59 229.0 c 381.27 244.3 350.1 251.95 309.08 251.95 c 181.15 251.95 l 181.15 71.78 l 309.08 71.78 l 350.1 71.78 381.27 79.51 402.59 94.97 c 423.91 110.43 434.57 132.81 434.57 162.11 c h 90.82 546.88 m 181.15 546.88 l 181.15 323.73 l 312.99 323.73 l 382.65 323.73 436.28 310.47 473.88 283.94 c 511.47 257.41 530.27 216.8 530.27 162.11 c 530.27 107.42 511.47 66.73 473.88 40.04 c 436.28 13.35 382.65 0.0 312.99 0.0 c 90.82 0.0 l h"],"ь":[589.36,"434.57 162.11 m 434.57 191.41 423.91 213.7 402.59 229.0 c 381.27 244.3 350.1 251.95 309.08 251.95 c 181.15 251.95 l 181.15 71.78 l 309.08 71.78 l 350.1 71.78 381.27 79.51 402.59 94.97 c 423.91 110.43 434.57 132.81 434.57 162.11 c h 90.82 546.88 m 181.15 546.88 l 181.15 323.73 l 312.99 323.73 l 382.65 323.73 436.28 310.47 473.88 283.94 c 511.47 257.41 530.27 216.8 530.27 162.11 c 530.27 107.42 511.47 66.73 473.88 40.04 c 436.28 13.35 382.65 0.0 312.99 0.0 c 90.82 0.0 l h"],"э":[548.83,"55.18 104.0 m 106.61 76.01 157.88 62.01 208.98 62.01 c 256.84 62.01 297.85 75.93 332.03 103.76 c 366.21 131.59 386.39 180.99 392.58 251.95 c 115.23 251.95 l 115.23 323.73 l 389.65 323.73 l 385.74 357.91 370.85 393.15 344.97 429.44 c 319.09 465.74 273.76 483.89 208.98 483.89 c 158.85 483.89 107.58 469.89 55.18 441.89 c 55.18 525.88 l 106.28 548.67 158.85 560.06 212.89 560.06 c 298.18 560.06 365.32 534.26 414.31 482.67 c 463.3 431.07 487.79 361.17 487.79 272.95 c 487.79 185.06 463.95 115.23 416.26 63.48 c 368.57 11.72 302.9 -14.16 219.24 -14.16 c 157.71 -14.16 103.03 -2.44 55.18 21.0 c h"],"ю":[841.8,"536.13 483.89 m 487.96 483.89 449.87 465.09 421.88 427.49 c 393.88 389.89 379.88 338.38 379.88 272.95 c 379.88 207.52 393.8 156.01 421.63 118.41 c 449.46 80.81 487.63 62.01 536.13 62.01 c 583.98 62.01 621.91 80.89 649.9 118.65 c 677.9 156.41 691.89 207.85 691.89 272.95 c 691.89 337.73 677.9 389.08 649.9 427.0 c 621.91 464.93 583.98 483.89 536.13 483.89 c h 288.09 328.61 m 294.27 390.46 317.63 444.5 358.15 490.72 c 398.68 536.95 458.01 560.06 536.13 560.06 c 614.26 560.06 675.62 534.67 720.21 483.89 c 764.81 433.11 787.11 362.79 787.11 272.95 c 787.11 183.43 764.81 113.2 720.21 62.26 c 675.62 11.31 614.26 -14.16 536.13 -14.16 c 457.68 -14.16 397.05 10.42 354.25 59.57 c 311.44 108.72 288.57 173.67 285.64 254.39 c 184.08 254.39 l 184.08 0.0 l 94.24 0.0 l 94.24 546.88 l 184.08 546.88 l 184.08 328.61 l h"],"я":[601.56,"184.57 389.16 m 184.57 362.14 194.99 340.98 215.82 325.68 c 236.65 310.38 266.44 302.73 305.18 302.73 c 426.27 302.73 l 426.27 475.1 l 305.18 475.1 l 266.44 475.1 236.65 467.61 215.82 452.64 c 194.99 437.66 184.57 416.5 184.57 389.16 c h 56.64 0.0 m 223.63 239.75 l 185.87 248.21 154.46 263.59 129.39 285.89 c 104.33 308.19 91.8 342.61 91.8 389.16 c 91.8 441.89 109.29 481.36 144.29 507.57 c 179.28 533.77 232.1 546.88 302.73 546.88 c 516.6 546.88 l 516.6 0.0 l 426.27 0.0 l 426.27 230.96 l 314.45 230.96 l 153.32 0.0 l h"],"Ё":[631.84,"98.14 729.0 m 559.08 729.0 l 559.08 646.0 l 196.78 646.0 l 196.78 430.18 l 543.95 430.18 l 543.95 347.17 l 196.78 347.17 l 196.78 83.01 l 567.87 83.01 l 567.87 0.0 l 98.14 0.0 l h 372.56 913.09 m 471.68 913.09 l 471.68 813.96 l 372.56 813.96 l h 181.64 913.09 m 280.76 913.09 l 280.76 813.96 l 181.64 813.96 l h"],"ё":[615.23,"562.01 295.9 m 562.01 251.95 l 148.93 251.95 l 152.83 190.1 171.47 142.99 204.83 110.6 c 238.2 78.21 284.67 62.01 344.24 62.01 c 378.74 62.01 412.19 66.24 444.58 74.71 c 476.97 83.17 509.11 95.87 541.02 112.79 c 541.02 27.83 l 508.79 14.16 475.75 3.74 441.89 -3.42 c 408.04 -10.58 373.7 -14.16 338.87 -14.16 c 251.63 -14.16 182.54 11.23 131.59 62.01 c 80.65 112.79 55.18 181.48 55.18 268.07 c 55.18 357.58 79.35 428.63 127.69 481.2 c 176.03 533.77 241.21 560.06 323.24 560.06 c 396.81 560.06 455.0 536.38 497.8 489.01 c 540.61 441.65 562.01 377.28 562.01 295.9 c h 472.17 322.27 m 471.52 371.42 457.76 410.64 430.91 439.94 c 404.05 469.24 368.49 483.89 324.22 483.89 c 274.09 483.89 233.97 469.73 203.86 441.41 c 173.75 413.09 156.41 373.21 151.86 321.78 c h 369.14 757.81 m 468.26 757.81 l 468.26 659.18 l 369.14 659.18 l h 178.22 757.81 m 277.34 757.81 l 277.34 659.18 l 178.22 659.18 l h"],"Ø":[787.11,"588.87 542.97 m 238.77 129.88 l 258.95 109.05 282.15 93.18 308.35 82.28 c 334.55 71.37 363.12 65.92 394.04 65.92 c 465.66 65.92 522.38 92.61 564.21 146.0 c 606.04 199.38 626.95 271.97 626.95 363.77 c 626.95 400.23 623.78 433.43 617.43 463.38 c 611.08 493.33 601.56 519.86 588.87 542.97 c h 548.83 598.14 m 528.97 618.98 505.94 634.85 479.74 645.75 c 453.53 656.66 424.97 662.11 394.04 662.11 c 322.43 662.11 265.54 635.42 223.39 582.03 c 181.23 528.65 160.16 455.89 160.16 363.77 c 160.16 327.31 163.33 293.78 169.68 263.18 c 176.03 232.58 185.55 206.22 198.24 184.08 c h 132.81 106.93 m 107.42 140.14 88.3 178.22 75.44 221.19 c 62.58 264.16 56.15 311.69 56.15 363.77 c 56.15 479.0 86.83 570.88 148.19 639.4 c 209.55 707.93 291.5 742.19 394.04 742.19 c 436.36 742.19 475.5 735.92 511.47 723.39 c 547.44 710.86 579.59 692.38 607.91 667.97 c 687.01 761.23 l 736.82 717.77 l 653.81 621.09 l 679.2 587.57 698.4 549.15 711.43 505.86 c 724.45 462.57 730.96 415.2 730.96 363.77 c 730.96 248.86 700.36 157.15 639.16 88.62 c 577.96 20.1 496.26 -14.16 394.04 -14.16 c 352.38 -14.16 313.56 -8.06 277.59 4.15 c 241.62 16.36 208.82 34.67 179.2 59.08 c 100.1 -34.18 l 49.8 8.79 l h"],"×":[837.89,"701.17 537.11 m 478.03 312.99 l 701.17 89.84 l 643.07 30.76 l 418.95 254.88 l 194.82 30.76 l 137.21 89.84 l 359.86 312.99 l 137.21 537.11 l 194.82 596.19 l 418.95 372.07 l 643.07 596.19 l h"],"«":[611.82,"518.07 517.09 m 518.07 423.83 l 371.09 292.97 l 518.07 162.11 l 518.07 68.85 l 289.06 272.95 l 289.06 312.99 l h 306.15 517.09 m 306.15 423.83 l 159.18 292.97 l 306.15 162.11 l 306.15 68.85 l 77.15 272.95 l 77.15 312.99 l h"],"»":[611.82,"94.24 517.09 m 323.24 312.99 l 323.24 272.95 l 94.24 68.85 l 94.24 162.11 l 241.21 292.97 l 94.24 423.83 l h 306.15 517.09 m 535.16 312.99 l 535.16 272.95 l 306.15 68.85 l 306.15 162.11 l 453.12 292.97 l 306.15 423.83 l h"],"·":[317.87,"106.93 409.18 m 209.96 409.18 l 209.96 285.16 l 106.93 285.16 l h"],"–":[500.0,"48.83 309.08 m 451.17 309.08 l 451.17 238.77 l 48.83 238.77 l h"],"—":[1000.0,"48.83 309.08 m 951.17 309.08 l 951.17 238.77 l 48.83 238.77 l h"],"№":[1040.04,"26.37 0.0 m 26.37 83.01 l 74.22 83.01 98.14 100.42 98.14 135.25 c 98.14 729.0 l 230.96 729.0 l 554.2 119.14 l 554.2 593.75 l 554.2 635.42 566.98 668.38 592.53 692.63 c 618.08 716.88 661.13 729.0 721.68 729.0 c 721.68 646.0 l 673.83 646.0 649.9 628.58 649.9 593.75 c 649.9 0.0 l 517.09 0.0 l 193.85 609.86 l 193.85 135.25 l 193.85 93.59 181.07 60.63 155.52 36.38 c 129.96 12.13 86.91 0.0 26.37 0.0 c h 728.03 303.71 m 728.03 348.63 739.75 386.64 763.18 417.72 c 786.62 448.81 815.1 464.36 848.63 464.36 c 882.16 464.36 910.64 448.81 934.08 417.72 c 957.52 386.64 969.24 348.63 969.24 303.71 c 969.24 258.79 957.52 220.78 934.08 189.7 c 910.64 158.61 882.16 143.07 848.63 143.07 c 815.1 143.07 786.62 158.61 763.18 189.7 c 739.75 220.78 728.03 258.79 728.03 303.71 c h 796.39 303.71 m 796.39 278.32 801.03 257.24 810.3 240.48 c 819.58 223.71 832.36 215.33 848.63 215.33 c 864.91 215.33 877.69 223.71 886.96 240.48 c 896.24 257.24 900.88 278.32 900.88 303.71 c 900.88 329.1 896.24 350.18 886.96 366.94 c 877.69 383.71 864.91 392.09 848.63 392.09 c 832.36 392.09 819.58 383.71 810.3 366.94 c 801.03 350.18 796.39 329.1 796.39 303.71 c h 728.03 0.0 m 728.03 60.06 l 969.24 60.06 l 969.24 0.0 l h"]};
+const $ = id => document.getElementById(id);
+const jetonAsset = (path, options) => window.JetonOffline?.get(path) ?? fetch(path, options);
+const number = value => Math.round(value * 1000) / 1000;
+const format = value => Number(value.toFixed(2)).toLocaleString('ru-RU');
+const escapeText = text => String(text).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dist = (a,b) => Math.hypot(a[0]-b[0],a[1]-b[1]);
+const area = ring => ring.reduce((sum,p,i)=>{const q=ring[(i+1)%ring.length];return sum+p[0]*q[1]-p[1]*q[0]},0)/2;
+function inside(p,ring){
+  let result=false;
+  for(let i=0,j=ring.length-1;i<ring.length;j=i++){
+    const a=ring[i], b=ring[j];
+    if((a[1]>p[1])!==(b[1]>p[1]) && p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])result=!result;
+  }
+  return result;
+}
+function bounds(rings){
+  let x=Infinity,y=Infinity,r=-Infinity,t=-Infinity;
+  for(const ring of rings)for(const [a,b] of ring){x=Math.min(x,a);y=Math.min(y,b);r=Math.max(r,a);t=Math.max(t,b)}
+  return {x,y,w:r-x,h:t-y};
+}
+function touch(a,b,c,d){
+  if(Math.max(a[0],b[0])+1e-8<Math.min(c[0],d[0])||Math.max(c[0],d[0])+1e-8<Math.min(a[0],b[0])||Math.max(a[1],b[1])+1e-8<Math.min(c[1],d[1])||Math.max(c[1],d[1])+1e-8<Math.min(a[1],b[1]))return false;
+  const cross=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);
+  return cross(a,b,c)*cross(a,b,d)<=1e-11 && cross(c,d,a)*cross(c,d,b)<=1e-11;
+}
+function arcPoints(cx,cy,r,start,sweep,step=0.01){
+  if(!(r>0&&Number.isFinite(r)))throw Error('Недопустимый радиус.');
+  const estimate=Math.max(2,Math.ceil(Math.abs(sweep)/Math.min(Math.PI/24,2*Math.acos(Math.max(-1,1-step/r)))));
+  const pieces=Math.abs(Math.abs(sweep)-2*Math.PI)<1e-8?4*Math.ceil(estimate/4):estimate;
+  if(pieces>12000)throw Error('Слишком сложная дуга для этого редактора.');
+  // Include axial extrema so the preview and CAD agree on the bounding box.
+  const stops=Array.from({length:pieces+1},(_,i)=>i/pieces);
+  const end=start+sweep, quarter=Math.PI/2;
+  for(let n=Math.ceil(Math.min(start,end)/quarter); n<=Math.floor(Math.max(start,end)/quarter); n++){
+    const t=(n*quarter-start)/sweep;
+    if(t>0 && t<1 && !stops.some(s=>Math.abs(s-t)<1e-12))stops.push(t);
+  }
+  return stops.sort((a,b)=>a-b).map(t=>[cx+r*Math.cos(start+sweep*t),cy+r*Math.sin(start+sweep*t)]);
+}
+function readDXF(source,manualUnits){
+  const raw=source.trim().split(/\r?\n/), items=[];
+  if(raw.length%2||raw.length>1800000)throw Error('Нужен текстовый 2D DXF.');
+  for(let i=0;i<raw.length;i+=2)items.push([Number(raw[i].trim()),raw[i+1].trim()]);
+  const unitsIndex=items.findIndex(v=>v[1]==='$INSUNITS'), units=unitsIndex<0?0:Number(items[unitsIndex+1][1]);
+  if(!units&&!manualUnits)throw Error('UNITS');
+  const factor=manualUnits||({1:25.4,2:304.8,4:1,5:10,6:1000})[units];
+  if(!factor)throw Error('Неизвестные единицы DXF. Сохраните чертёж в миллиметрах.');
+  let at=items.findIndex(([c,v])=>c===2&&v==='ENTITIES')+1;
+  if(!at)throw Error('В файле нет раздела ENTITIES.');
+  const profiles=[],chains=[];
+  while(at<items.length){
+    const type=items[at++][1];if(type==='ENDSEC')break;
+    const data=[];while(at<items.length&&items[at][0]!==0)data.push(items[at++]);
+    const val=(c,def=0)=>Number(data.find(pair=>pair[0]===c)?.[1]??def);
+    if(val(67)===1)continue;
+    if(val(210)||val(220)||val(230,1)!==1||val(30)||val(31)||val(38))throw Error('Поддерживается плоская геометрия в плоскости XY.');
+    const x=val(10)*factor,y=val(20)*factor,r=val(40)*factor;
+    if(type==='CIRCLE'){profiles.push({circle:[x,y,r],ring:arcPoints(x,y,r,0,Math.PI*2).slice(0,-1)});continue}
+    if(type==='LINE'){chains.push([[x,y],[val(11)*factor,val(21)*factor]]);continue}
+    if(type==='ARC'){const start=val(50)*Math.PI/180,sweep=((val(51)-val(50)+360)%360)*Math.PI/180;chains.push(arcPoints(x,y,r,start,sweep));continue}
+    if(type!=='LWPOLYLINE')throw Error('Объект '+type+' не поддерживается. Переведите его в плоские полилинии.');
+    const vertices=[];for(const [code,value] of data){if(code===10)vertices.push({x:Number(value)*factor,b:0});if(code===20)vertices.at(-1).y=Number(value)*factor;if(code===42)vertices.at(-1).b=Number(value)}
+    const closed=Boolean(val(70)&1),ring=[];
+    vertices.forEach((v,i)=>{
+      ring.push([v.x,v.y]);if(!v.b||(!closed&&i===vertices.length-1))return;
+      const end=vertices[(i+1)%vertices.length],dx=end.x-v.x,dy=end.y-v.y,k=(1-v.b*v.b)/(4*v.b);
+      const cx=(v.x+end.x)/2-dy*k,cy=(v.y+end.y)/2+dx*k;
+      ring.push(...arcPoints(cx,cy,Math.hypot(v.x-cx,v.y-cy),Math.atan2(v.y-cy,v.x-cx),4*Math.atan(v.b)).slice(1,-1));
+    });
+    if(closed)profiles.push({ring,vertices,sourceLayer:data.find(([code])=>code===8)?.[1]});else chains.push(ring);
+  }
+  while(chains.length){
+    const ring=chains.pop();
+    while(dist(ring[0],ring.at(-1))>.0001){
+      const index=chains.findIndex(line=>dist(line[0],ring.at(-1))<.0001||dist(line.at(-1),ring.at(-1))<.0001);
+      if(index<0)throw Error('Есть незамкнутый контур. Замкните линии в CAD.');
+      const [line]=chains.splice(index,1);if(dist(line[0],ring.at(-1))>.0001)line.reverse();ring.push(...line.slice(1));
+    }
+    profiles.push({ring:ring.slice(0,-1)});
+  }
+  if(!profiles.length)throw Error('Не найдены контуры.');
+  let vertices=0;
+  for(const p of profiles){
+    p.ring=p.ring.filter((a,i,r)=>dist(a,r[(i+1)%r.length])>1e-7);
+    vertices+=p.ring.length;
+    if(vertices>16000)throw Error('Для интерактивного просмотра упростите DXF до 16 000 вершин.');
+    if(p.ring.length<3||!p.ring.flat().every(Number.isFinite)||Math.abs(area(p.ring))<.000001)throw Error('Некорректный контур нулевой площади.');
+    for(let i=0;i<p.ring.length;i++)for(let j=i+2;j<p.ring.length;j++){
+      if(i===0&&j===p.ring.length-1)continue;
+      if(touch(p.ring[i],p.ring[(i+1)%p.ring.length],p.ring[j],p.ring[(j+1)%p.ring.length]))throw Error('Обнаружено самопересечение контура.');
+    }
+  }
+  const b=bounds(profiles.map(p=>p.ring));
+  if(b.w<.01||b.h<.01||b.w>1000||b.h>1000)throw Error('Проверьте единицы. Размер модели должен быть от 0,01 до 1000 мм.');
+  for(const p of profiles){
+    if(p.vertices)p.vertices=p.vertices.map(v=>({...v,x:v.x-b.x,y:v.y-b.y}));
+    p.ring=p.ring.map(([x,y])=>[x-b.x,y-b.y]);if(p.circle){p.circle[0]-=b.x;p.circle[1]-=b.y}}
+  profiles.sort((a,b)=>Math.abs(area(b.ring))-Math.abs(area(a.ring)));
+  return {profiles,w:b.w,h:b.h,origin:[b.x,b.y]};
+}
+function shapePath(profiles){
+  return profiles.map(p=>'M'+p.ring.map(v=>v.map(number).join(' ')).join('L')+'Z').join('');
+}
+
+// Both builds use the same millimetre rulers, dimension line and blank appearance.
+function planFrame(svg, blank, zoom, verticalPadding = 114) {
+  const box=svg.getBoundingClientRect();
+  if(box.width<=65 || box.height<=verticalPadding)return null;
+  const w=box.width,h=box.height,k=Math.min((w-65)/blank.w,(h-verticalPadding)/blank.h)*zoom;
+  const ox=(w-blank.w*k)/2,oy=(h+blank.h*k)/2-8;
+  svg.setAttribute('viewBox','0 0 '+w+' '+h);
+  const x=v=>ox+v*k,y=v=>oy-v*k;
+  const line=(x1,y1,x2,y2,stroke,dash='')=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+stroke+'" stroke-width="1" '+(dash?'stroke-dasharray="'+dash+'"':'')+'/>';
+  const label=(x,y,text,color='#55605e')=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="'+color+'" font-family="monospace" font-size="10">'+text+'</text>';
+  const gray='#818780';
+  let ticks='';const increment=5*Math.max(1,Math.ceil(25/(5*k)));
+  for(let mm=0;mm<=blank.w+.00001;mm+=increment){const xx=x(mm);ticks+=line(xx,0,xx,6,'#a8b0af')+label(xx+1,17,format(mm),'#8c9494')}
+  for(let mm=0;mm<=blank.h+.00001;mm+=increment){const yy=y(mm);ticks+=line(0,yy,5,yy,'#a8b0af')+label(14,yy+3,format(mm),'#8c9494')}
+  let markup='<g pointer-events="none">'+ticks+'</g><g pointer-events="none">'+line(x(0),y(0)+17,x(blank.w),y(0)+17,gray)+line(x(0),y(0)+13,x(0),y(0)+21,gray)+line(x(blank.w),y(0)+13,x(blank.w),y(0)+21,gray)+label(x(blank.w/2),y(0)+30,format(blank.w)+' мм')+'</g>';
+  markup+='<g transform="translate('+ox+' '+oy+') scale('+k+' '+(-k)+')"><path d="'+shapePath(blank.profiles)+'" fill="#e7e9e3" stroke="#575e58" vector-effect="non-scaling-stroke" fill-rule="evenodd"/>';
+  return {w,h,k,ox,oy,x,y,line,label,markup};
+}
+
+function pdfText(x,y,text,size){
+    let ops='q '+size/1000+' 0 0 '+size/1000+' '+number(x)+' '+number(y)+' cm\n';
+    for(const c of String(text)){const g=pdfGlyphs[c]||pdfGlyphs['?'];if(g[1])ops+=g[1]+' f*\n';ops+='1 0 0 1 '+g[0]+' 0 cm\n'}ops+='Q\n';
+    return ops;
+}
+function pdfDocument(pages){
+  const objs=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Count '+pages.length+' /Kids ['+pages.map((_,i)=>(3+2*i)+' 0 R').join(' ')+'] >>'];
+  for(const [i,p] of pages.entries()){objs.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+p.w+' '+p.h+'] /Resources << >> /Contents '+(4+2*i)+' 0 R >>','<< /Length '+p.ops.length+' >>\nstream\n'+p.ops+'endstream')}
+  let pdf='%PDF-1.4\n',offsets=[0];objs.forEach((v,i)=>{offsets.push(pdf.length);pdf+=(i+1)+' 0 obj\n'+v+'\nendobj\n'});
+  const start=pdf.length;return pdf+'xref\n0 '+offsets.length+'\n0000000000 65535 f \n'+offsets.slice(1).map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF';
+}
+
+function catalogPDF({tag,design,geometry}) {
+  const mm = 72/25.4, pageW = Math.max(595.276,geometry.w*mm+84),
+    pageH = Math.max(841.89,geometry.h*mm+180);
+  const pages = [];
+  function page(title, scale, actualSize) {
+    const x=(pageW-geometry.w*scale)/2, y=(pageH-geometry.h*scale)/2;
+    const titleWidth=Array.from(design.name,c=>(pdfGlyphs[c] || pdfGlyphs['?'])[0]).reduce((a,b)=>a+b,0)/1000;
+    const titleSize=Math.min(19,(pageW-72)/Math.max(titleWidth,1));
+    let ops=pdfText(36,pageH-48,design.name,titleSize)+pdfText(36,pageH-70,tag.name+' · '+format(geometry.w)+' × '+format(geometry.h)+' мм',11);
+    ops+=pdfText(36,pageH-96,title,11);
+    ops+='q '+[scale,0,0,scale,x,y].join(' ')+' cm 0 G '+(.55/scale)+' w\n';
+    for (const {ring} of geometry.profiles) {
+      ops+=ring.map(([a,b],i)=>number(a)+' '+number(b)+(i?' l':' m')).join('\n')+' h\n';
+    }
+    ops+='S Q\n';
+    if (actualSize) {
+      if (design.islands) ops+=pdfText(36,61,'Внутри прорезей есть отдельные участки металла. Проверьте перемычки.',9);
+      if (design.gap !== undefined) ops+=pdfText(36,61,'Минимальный просвет между контурами: '+format(design.gap)+' мм',9);
+      ops+='0.6 w 36 42 m '+(36+20*mm)+' 42 l S\n';
+      ops+=pdfText(36,24,'20 мм · печать при 100%',9);
+    }
+    pages.push({w:pageW,h:pageH,ops});
+  }
+  page('Рисунок жетона',Math.min((pageW-110)/geometry.w,(pageH-250)/geometry.h),false);
+  page('Чертёж в масштабе 1:1',mm,true);
+  return pdfDocument(pages);
+}
+
+// Fixed CAD assembly: the catalog supplies fitted rigid transforms and source
+// entity indices. Never use triangulated preview rings to produce machining data.
+const catalogDxfSources = new Map();
+
+function parseCatalogDxf(source) {
+  const lines = source.trim().split(/\r?\n/);
+  if (lines.length % 2) throw Error('Неполный файл DXF.');
+  const pairs = [];
+  for (let i = 0; i < lines.length; i += 2) {
+    pairs.push([Number(lines[i].trim()), lines[i + 1].trim()]);
+  }
+  const header = name => pairs.findIndex(([code, value]) => code === 9 && value === name);
+  if (pairs[header('$INSUNITS') + 1]?.[1] !== '4') throw Error('Заготовка должна быть в миллиметрах.');
+  const start = pairs.findIndex(([code, value]) => code === 2 && value === 'ENTITIES') + 1;
+  const end = pairs.findIndex(([code, value], i) => i >= start && code === 0 && value === 'ENDSEC');
+  if (!start || end <= start) throw Error('Нет контуров DXF.');
+
+  const groups = [];
+  for (let at = start; at < end;) {
+    const [code, type] = pairs[at++];
+    if (code !== 0 || type !== 'LWPOLYLINE') throw Error('Неизвестный тип контура в каталоге.');
+    const data = [];
+    while (at < end && pairs[at][0] !== 0) data.push(pairs[at++]);
+    const field = key => data.find(([k]) => k === key)?.[1];
+    if (!(Number(field(70)) & 1)) throw Error('Контур должен быть замкнут.');
+    // Preserve each source bulge verbatim. It defines a circular arc from this
+    // vertex to the next, including the closing segment of the polyline.
+    const vertices = [];
+    for (const [k, value] of data) {
+      if (k === 10) vertices.push({x:Number(value)});
+      if (k === 20) vertices.at(-1).y = Number(value);
+      if (k === 42) vertices.at(-1).bulge = value;
+    }
+    if (vertices.length !== Number(field(90)) || vertices.some(v =>
+      !Number.isFinite(v.x) || !Number.isFinite(v.y) || !Number.isFinite(Number(v.bulge ?? 0)))) {
+      throw Error('Некорректные вершины DXF.');
+    }
+    groups.push({layer:field(8), owner:field(330), vertices});
+  }
+  return {
+    blank:groups.filter(g => g.layer === 'BLANK'), cuts:groups.filter(g => g.layer === 'CUT'),
+    prefix:pairs.slice(0,start), suffix:pairs.slice(end),
+    nextHandle:parseInt(pairs[header('$HANDSEED') + 1]?.[1],16)
+  };
+}
+
+function loadCatalogDxf(name) {
+  if (typeof name !== 'string' || !/^[^/\\]+\.dxf$/i.test(name)) throw Error('Неверное имя DXF.');
+  if (!catalogDxfSources.has(name)) {
+    const pending = jetonAsset('catalog/' + encodeURIComponent(name)).then(async response => {
+      if (!response.ok) throw Error('Не удалось загрузить исходный DXF.');
+      return parseCatalogDxf(await response.text());
+    }).catch(error => {
+      catalogDxfSources.delete(name);
+      throw error;
+    });
+    catalogDxfSources.set(name, pending);
+  }
+  return catalogDxfSources.get(name);
+}
+
+function catalogComponent(choices, selection) {
+  if (selection == null) return null;
+  const id = typeof selection === 'string' ? selection : selection.id;
+  const component = choices.find(option => option.id === id);
+  if (!component) throw Error('Элемент недоступен для этой формы.');
+  return component;
+}
+
+function fixedEntities(groups, transform, layer, owner, startHandle) {
+  const [a,b,c,d,tx,ty] = transform;
+  // Reflection reverses bulges. Scale would change the physical design. Only
+  // a translation and a proper rotation are valid fixed catalog placements.
+  if (!transform.every(Number.isFinite) || Math.abs(a*d-b*c-1)>1e-8 ||
+      Math.abs(Math.hypot(a,b)-1)>1e-8 || Math.abs(Math.hypot(c,d)-1)>1e-8) {
+    throw Error('Неверная привязка элемента к заготовке.');
+  }
+  const pairs = [];
+  groups.forEach(({vertices}, i) => {
+    pairs.push([0,'LWPOLYLINE'],[5,(startHandle+i).toString(16).toUpperCase()],
+      [330,owner],[100,'AcDbEntity'],[8,layer],[100,'AcDbPolyline'],[90,vertices.length],[70,1]);
+    for (const {x,y,bulge} of vertices) {
+      pairs.push([10,a*x+c*y+tx],[20,b*x+d*y+ty]);
+      if (bulge !== undefined) pairs.push([42,bulge]);
+    }
+  });
+  return pairs;
+}
+
+function dxfPairText(pairs) {
+  return pairs.map(([code,value]) => code+'\n'+value+'\n').join('');
+}
+
+function catalogHeader(prefix, geometry, nextHandle) {
+  const [x,y] = geometry.origin;
+  const limits = {'$EXTMIN':{10:x,20:y,30:0},'$EXTMAX':{10:x+geometry.w,20:y+geometry.h,30:0},
+    '$HANDSEED':{5:nextHandle.toString(16).toUpperCase()}};
+  let field = null;
+  return prefix.map(([code,value]) => {
+    if (code === 9) field = limits[value];
+    if (code === 0) field = null;
+    return [code,field?.[code] ?? value];
+  });
+}
+
+async function assembleTag(tag, artSelection = null, textSelection = null) {
+  const art = catalogComponent(tag.art,artSelection);
+  const text = catalogComponent(tag.text,textSelection);
+  if (art && text && (!art.compatible.includes(text.id) || !text.compatible.includes(art.id))) {
+    throw Error('Контуры выбранных элементов несовместимы.');
+  }
+  const parts = [art,text].filter(Boolean);
+  const [template, ...sources] = await Promise.all([
+    loadCatalogDxf(tag.blank), ...parts.map(part => loadCatalogDxf(part.source))
+  ]);
+  if (!template.blank.length || !Number.isSafeInteger(template.nextHandle)) throw Error('Некорректная заготовка.');
+  const owner = template.blank[0].owner;
+  let handle = template.nextHandle;
+  const entities = fixedEntities(template.blank,tag.blankToLocal,'BLANK',owner,handle);
+  handle += template.blank.length;
+  parts.forEach((part, i) => {
+    const groups = part.indices.map(index => sources[i].cuts[index]);
+    if (!groups.length || groups.some(g => !g) || new Set(part.indices).size !== groups.length) {
+      throw Error('В источнике отсутствуют контуры элемента.');
+    }
+    for (const pair of fixedEntities(groups,part.toBlank,'CUT',owner,handle)) entities.push(pair);
+    handle += groups.length;
+  });
+  const cadBody = dxfPairText(entities) + dxfPairText(template.suffix);
+  const geometry = readDXF(dxfPairText(template.prefix) + cadBody);
+  const file = new Blob([dxfPairText(catalogHeader(template.prefix,geometry,handle)),cadBody],{type:'application/dxf'});
+  // At even positive nesting depth a piece of metal drops out of a through cut.
+  const sorted = geometry.profiles;
+  let islands = 0;
+  sorted.forEach(({ring}, i) => {
+    let depth = 0;
+    for (let j = 0; j < i; j++) if (inside(ring[0],sorted[j].ring)) depth++;
+    if (depth && depth % 2 === 0) islands++;
+  });
+  return {file,geometry,islands};
+}
+
+// Fixed-position configuration. The public catalog never exposes the free editor.
+let tags = [], active = null, loadVersion = 0, planZoom = 1;
+let chosenTag = null, art = null, text = null, tab = 'form';
+const remembered = new Map();
+const tabTitles = {form:'Выберите форму',art:'Выберите рисунок',text:'Выберите надпись'};
+const emptyNames = {art:'Без рисунка',text:'Без надписи'};
+function downloadFile(blob, name) {
+  const url = URL.createObjectURL(blob), link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+function connectedPlateProfiles(profiles) {
+  // readDXF sorts closed contours by descending area. In a single blank with
+  // disjoint cut boundaries, only the outer contour and its immediate holes
+  // bound the connected metal. All deeper contours belong to loose pieces.
+  const [outline, ...inner] = profiles;
+  const holes = [];
+  for (const profile of inner) {
+    const point = profile.ring[0];
+    if (inside(point, outline.ring) && !holes.some(hole => inside(point, hole.ring))) {
+      holes.push(profile);
+    }
+  }
+  return [outline, ...holes];
+}
+
+function renderViews() {
+  const {geometry:{w,h},path,design} = active;
+  const margin = Math.max(w,h)*.15;
+  $('cutNote').hidden = !design.islands;
+  $('cutNote').textContent = design.islands
+    ? 'После сквозной резки отдельные участки выпадут. В 3D показан результат. Проверьте перемычки перед изготовлением.'
+    : '';
+  const picture = $('picture');
+  picture.setAttribute('viewBox', [-margin,-margin,w+2*margin,h+2*margin].join(' '));
+  picture.innerHTML = '<path transform="translate(0 '+h+') scale(1 -1)" d="'+path+'" fill="none" stroke="black" stroke-width="1" vector-effect="non-scaling-stroke"/>';
+  $('message').replaceChildren();
+  $('product').hidden = false;
+  drawFixedPlan();
+  viewer.show(active);
+}
+
+function drawFixedPlan() {
+  if (!active) return;
+  const {geometry} = active, svg = $('plan');
+  const blank = geometry.profiles.filter(p => p.sourceLayer !== 'CUT');
+  const frame = planFrame(svg, {...geometry, profiles:blank.length ? blank : geometry.profiles}, planZoom, 72);
+  if (!frame) return;
+  const cuts = blank.length ? geometry.profiles.filter(p => p.sourceLayer === 'CUT') : [];
+  svg.innerHTML = frame.markup + (cuts.length ? '<path d="'+shapePath(cuts)+'" fill="#fcfcfa" fill-rule="evenodd" vector-effect="non-scaling-stroke" stroke="#68706d"/>' : '')
+    + '</g>' + frame.label(Math.max(16,frame.ox-10),Math.min(frame.h-6,frame.oy+11),'0');
+  $('zoomVal').textContent = Math.round(planZoom*100)+'%';
+}
+
+function setPlanZoom(value) {
+  planZoom=Math.max(.4,Math.min(3,value));
+  drawFixedPlan();
+}
+$('minus').onclick=()=>setPlanZoom(planZoom/1.2);
+$('plus').onclick=()=>setPlanZoom(planZoom*1.2);
+$('fit').onclick=$('zoomVal').onclick=()=>setPlanZoom(1);
+new ResizeObserver(drawFixedPlan).observe($('plan'));
+
+function formName(tag) {
+  return tag.name.startsWith('Д.') ? 'Жетон '+tag.name.split(' · ')[0] : tag.name.split(' · ')[0];
+}
+
+function updateTitle() {
+  $('designName').textContent = formName(chosenTag);
+  $('tagName').textContent = format(chosenTag.width)+' × '+format(chosenTag.height)+' мм';
+}
+
+function choicePreview(item) {
+  const wrap = document.createElement('span');
+  wrap.className = 'choice-art';
+  if (typeof item.preview === 'string') {
+    const img = document.createElement('img');
+    const path = 'catalog/'+encodeURIComponent(item.preview);
+    img.src = window.JetonOffline?.url(path) ?? path; img.alt = '';
+    wrap.append(img);
+  } else if (item.preview?.path) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns,'svg'), path = document.createElementNS(ns,'path');
+    svg.setAttribute('viewBox',item.preview.viewBox);
+    svg.setAttribute('aria-hidden','true');
+    path.setAttribute('d',item.preview.path);
+    path.setAttribute('fill','currentColor');
+    path.setAttribute('fill-rule','evenodd');
+    svg.append(path);wrap.append(svg);
+  }
+  return wrap;
+}
+
+function isCompatible(kind, item) {
+  if (!item || kind==='form') return true;
+  const other = kind==='art' ? text : art;
+  return !other || item.compatible.includes(other.id);
+}
+
+function choiceButton(kind,item,selected) {
+  const button=document.createElement('button');
+  const label=document.createElement('span');
+  button.type='button';
+  button.className=item ? 'choice' : 'choice choice-clear';
+  button.dataset.key=item?.id || '';
+  button.setAttribute('aria-pressed',String(item===selected));
+  label.className='choice-name';
+  label.textContent=item ? (kind==='form' ? formName(item) : item.name) : emptyNames[kind];
+  if(item)button.append(choicePreview(item));
+  button.append(label);
+
+  let detail='';
+  if(kind==='form') {
+    detail=[format(item.width)+' × '+format(item.height)+' мм',item.name.split(' · ')[1]].filter(Boolean).join(' · ');
+  } else if(item?.rotation===90) {
+    detail='Поперёк формы';
+  }
+  if(detail) {
+    const meta=document.createElement('small');
+    meta.className='choice-meta';meta.textContent=detail;
+    button.append(meta);
+  }
+  button.onclick=()=>selectItem(kind,item);
+  return button;
+}
+
+function choiceTiles(kind,items,selected) {
+  const tiles=document.createElement('div');
+  tiles.className='choice-tiles';
+  tiles.replaceChildren(...items.map(item=>choiceButton(kind,item,selected)));
+  return tiles;
+}
+
+function compatibilityGroup(kind,items,selected,other,matches) {
+  const group=document.createElement('section'), heading=document.createElement('h4');
+  const status=matches ? 'compatible' : 'incompatible';
+  const target=kind==='art' ? 'надписи' : 'рисунку';
+  group.dataset.compatibility=status;
+  heading.id='choices-'+status;
+  heading.textContent=(matches ? 'Подходят к ' : 'Не подходят к ')+target;
+  const count=document.createElement('span');
+  count.className='choice-count';count.textContent=items.length;
+  heading.append(' ',count);
+  group.setAttribute('aria-labelledby',heading.id);
+  group.append(heading);
+  if(!matches || !items.length) {
+    const note=document.createElement('p');
+    note.className='group-note';
+    if(matches) {
+      note.textContent=kind==='art' ? 'Для этой надписи нет подходящих рисунков.' : 'Для этого рисунка нет подходящих надписей.';
+    } else {
+      note.id='choices-replacement-note';
+      const targetName=kind==='art' ? 'надпись' : 'рисунок';
+      note.textContent='После подтверждения из макета исчезнет '+targetName+' «'+other.name+'».';
+      group.setAttribute('aria-describedby',note.id);
+    }
+    group.append(note);
+  }
+  if(items.length) group.append(choiceTiles(kind,items,selected));
+  return group;
+}
+
+function showChoices() {
+  if(!chosenTag)return;
+  const grid=$('choices'), form=tab==='form';
+  const selected=form ? chosenTag : tab==='art' ? art : text;
+  const other=form ? null : tab==='art' ? text : art;
+  const entries=form ? tags : chosenTag[tab];
+  const context=[chosenTag.id,tab,other?.id || ''].join(':');
+  const sameContext=grid.dataset.context===context;
+  const oldKey=grid.contains(document.activeElement) ? document.activeElement.closest('button')?.dataset.key : undefined;
+  const oldTiles=grid.querySelector('.choice-tiles');
+  const scrollX=sameContext && oldTiles ? oldTiles.scrollLeft : 0;
+  const scrollY=sameContext ? grid.scrollTop : 0;
+  grid.dataset.context=context;
+  grid.dataset.components=String(!form);
+  grid.dataset.grouped=String(Boolean(other));
+  $('panelTitle').textContent=tabTitles[tab];
+  $('catalogHint').textContent=entries.length ? ''
+    : (tab==='art' ? 'У этой формы пока нет рисунков.' : 'У этой формы пока нет надписей.');
+  if(form) {
+    grid.replaceChildren(...entries.map(item=>choiceButton(tab,item,selected)));
+  } else {
+    grid.replaceChildren(choiceButton(tab,null,selected));
+    if(other && entries.length) {
+      const compatible=[],incompatible=[];
+      for(const item of entries) {
+        (isCompatible(tab,item) ? compatible : incompatible).push(item);
+      }
+      grid.append(compatibilityGroup(tab,compatible,selected,other,true));
+      if(incompatible.length)grid.append(compatibilityGroup(tab,incompatible,selected,other,false));
+    } else if(entries.length) {
+      grid.append(choiceTiles(tab,entries,selected));
+    }
+  }
+  grid.scrollTop=scrollY;
+  if(!sameContext)grid.scrollLeft=0;
+  if(scrollX)grid.querySelector('.choice-tiles').scrollLeft=scrollX;
+  if(oldKey!==undefined) {
+    const focused=[...grid.querySelectorAll('button')].find(b=>b.dataset.key===oldKey);
+    focused?.focus({preventScroll:true});
+    // A replacement can move a focused card into a different grid or row.
+    // Reveal it within the catalog without moving the whole page.
+    if(!sameContext && focused) {
+      const row=focused.parentElement;
+      const rect=focused.getBoundingClientRect();
+      if(row.classList.contains('choice-tiles') && row.scrollWidth>row.clientWidth) {
+        row.scrollLeft+=rect.left-row.getBoundingClientRect().left;
+      }
+      if(grid.scrollHeight>grid.clientHeight) {
+        const bounds=grid.getBoundingClientRect();
+        if(rect.top<bounds.top)grid.scrollTop+=rect.top-bounds.top-3;
+        else if(rect.bottom>bounds.bottom)grid.scrollTop+=rect.bottom-bounds.bottom+3;
+      }
+    }
+  }
+}
+
+function openTab(next, focus=false) {
+  tab=next;
+  document.querySelectorAll('[data-tab]').forEach(button=>{
+    const selected=button.dataset.tab===tab;
+    button.setAttribute('aria-selected',String(selected));button.tabIndex=selected ? 0 : -1;
+    if (selected) {
+      $('catalogPanel').setAttribute('aria-labelledby',button.id);
+      if(focus)button.focus();
+    }
+  });
+  showChoices();
+}
+const tabButtons=[...document.querySelectorAll('[data-tab]')];
+tabButtons.forEach((button,index)=>{
+  button.onclick=()=>openTab(button.dataset.tab);
+  button.onkeydown=e=>{
+    let next;
+    if(e.key==='ArrowRight')next=(index+1)%tabButtons.length;
+    if(e.key==='ArrowLeft')next=(index+tabButtons.length-1)%tabButtons.length;
+    if(e.key==='Home')next=0;
+    if(e.key==='End')next=tabButtons.length-1;
+    if(next!==undefined){e.preventDefault();openTab(tabButtons[next].dataset.tab,true);}
+  };
+});
+let replacement=null;
+const dialog=$('replaceDialog');
+function cancelReplacement() {
+  replacement=null;
+  dialog.close();
+}
+$('replaceCancel').onclick=cancelReplacement;
+dialog.addEventListener('cancel',event=>{
+  event.preventDefault();
+  cancelReplacement();
+});
+$('replaceConfirm').onclick=()=>{
+  // The dialog's close event runs later and can belong to a previous opening.
+  // Consume this request before closing so Escape followed by Enter is safe.
+  const pending=replacement;
+  replacement=null;
+  dialog.close();
+  if(pending && pending.tag===chosenTag) {
+    if(pending.kind==='art')text=null;else art=null;
+    applyChoice(pending.kind,pending.item);
+  }
+};
+
+function selectItem(kind,item) {
+  if(kind==='form') {
+    if(chosenTag===item)return;
+    const hadDecorations=art || text;
+    const firstVisit = chosenTag === null;
+    if(chosenTag)remembered.set(chosenTag.id,{art,text});
+    chosenTag=item;
+    const saved=remembered.get(item.id);
+    if(firstVisit && item.id === 'd090') {
+      art = item.art.find(option => option.id === 'd090-first-art') ?? null;
+      text = item.text.find(option => option.id === 'd090-first-text' && art?.compatible.includes(option.id)) ?? null;
+    } else {
+      art=saved?.art || null;text=saved?.text || null;
+    }
+    $('selectionNote').textContent=saved && (art || text) ? 'Восстановлен ваш выбор для этой формы.'
+      : hadDecorations ? 'Для этой формы свой каталог. Предыдущий выбор сохранён у прежней формы.' : '';
+    planZoom=1;
+  } else if(!isCompatible(kind,item)) {
+    const other=kind==='art' ? text : art;
+    replacement={kind,item,tag:chosenTag};
+    $('replaceTitle').textContent=kind==='art'?'Заменить надпись рисунком?':'Заменить рисунок надписью?';
+    $('replaceBody').textContent='«'+item.name+'» и «'+other.name+'» нельзя совместить в заданных местах. В макете останется «'+item.name+'».';
+    dialog.showModal();$('replaceCancel').focus();
+    return;
+  } else {
+    if(item===(kind==='art' ? art : text))return;
+    applyChoice(kind,item);return;
+  }
+  updateTitle();showChoices();loadSelection();
+}
+
+function applyChoice(kind,item) {
+  if(kind==='art')art=item;else text=item;
+  $('selectionNote').textContent='';
+  updateTitle();showChoices();loadSelection();
+}
+
+function showError(message,retry) {
+  const button=document.createElement('button');
+  button.type='button';button.textContent='Повторить';button.onclick=retry;
+  $('message').replaceChildren(document.createTextNode(message+' '),button);
+}
+
+async function loadSelection() {
+  const version=++loadVersion, tag=chosenTag, selectedArt=art, selectedText=text;
+  active=null;viewer.clear();
+  $('product').hidden=true;$('pdf').disabled=$('dxf').disabled=true;
+  $('message').textContent='Собираем макет…';
+  try {
+    const {file,geometry,islands}=await assembleTag(tag,selectedArt,selectedText);
+    if(version!==loadVersion)return;
+    const name=[selectedArt?.name,selectedText?.name].filter(Boolean).join(' · ') || 'Заготовка';
+    active={tag,design:{name,islands},file,geometry,path:shapePath(geometry.profiles),plateProfiles:connectedPlateProfiles(geometry.profiles)};
+    renderViews();$('pdf').disabled=$('dxf').disabled=false;
+  } catch(error) {
+    if(version!==loadVersion)return;
+    active=null;$('product').hidden=true;
+    console.error('Cannot assemble catalog selection',error);
+    showError('Не удалось собрать выбранный макет.',loadSelection);
+  }
+}
+
+async function loadCatalog() {
+  try {
+    const response=await jetonAsset('catalog/components.json',{cache:'no-cache'});
+    if(!response.ok)throw Error('catalog');
+    const data=await response.json();
+    if(data.version!==1 || !Array.isArray(data.tags))throw Error('catalog');
+    tags=data.tags;
+    if(!tags.length){$('message').textContent='Каталог пока пуст.';return;}
+    openTab('form');selectItem('form',tags.find(tag => tag.id === 'd090') ?? tags[0]);
+    window.JetonEditor.setup(tags);
+    window.JetonAI.setup(tags);
+    window.JetonPhoto.setup(tags);
+    window.studioTagsReady();
+  } catch {showError('Не удалось загрузить каталог.',loadCatalog);}
+}
+
+function exportName() {
+  if (window.JetonPhoto.isActive()) return active?.filename || 'Jeton';
+  if (window.JetonAI.isActive()) return active?.filename || 'Jeton';
+  if (window.JetonEditor.isEnabled()) return window.JetonEditor.filename();
+  const parts=[chosenTag.name,art?.name,text?.name].filter(Boolean);
+  return parts.join(' — ').replace(/[\\/:*?"<>|]/g,'-');
+}
+$('dxf').onclick=()=>{if(active)downloadFile(active.file,exportName()+'.dxf');};
+$('pdf').onclick=()=>{
+  if(active)downloadFile(new Blob([catalogPDF(active)],{type:'application/pdf'}),exportName()+'.pdf');
+};
+
+// The public viewer works in millimetres. Only metal connected to the outside
+// contour is extruded. Drawing and export code keep all original DXF profiles.
+const viewer = (() => {
+  const box = $('scene'), canvas = $('surface'), flat = $('flatPlate');
+  const controls = box.querySelector('.angles'), presets = [...controls.querySelectorAll('[data-view]')];
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const rad = Math.PI / 180;
+  const views = {front:[0,.02], side:[-90*rad,.02], top:[0,.9], bottom:[0,-.9], back:[Math.PI,.014], light:[0,0]};
+  const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+  const pointers = new Map();
+  let renderer, camera, scene, assembly, steel, cutEdge, chainMetal, wall, shadow;
+  let width = 0, height = 0, toolbarHeight = 0, frame = 0, previousTime = 0, visible = true;
+  let selection = null, view = 'front', spin = false, resumeAt = 0;
+  let yaw = 0, targetYaw = 0, elevation = .02, targetElevation = .02, zoom = 1, targetZoom = 1;
+  let pinch = 0, lightMix = 0;
+  const sphereRadius = .55;
+
+  // A latitude/longitude studio map: long white softboxes, a dark horizon
+  // and a warm side reflector. Everything is generated locally.
+  function studioMap(T) {
+    const w=256, h=128, pixels=new Float32Array(w*h*4);
+    for(let y=0;y<h;y++) for(let x=0;x<w;x++){
+      const lat=(y/h-.5)*Math.PI, lon=x/w*2*Math.PI;
+      const panel=Math.max(0, Math.cos(lon*2-.55))**6;
+      const ceiling=1.6/(1+Math.exp(-(lat-.03)*18));
+      const strip=Math.exp(-((lat-.16)**2)/.02)*(1.3+panel*2.7);
+      const side=panel*Math.exp(-((lat+.3)**2)/.25);
+      const v=.12+ceiling+strip+side;
+      pixels.set([v+.12*side,v+.04*side,v,1],(y*w+x)*4);
+    }
+    const map=new T.DataTexture(pixels,w,h,T.RGBAFormat,T.FloatType);
+    map.mapping=T.EquirectangularReflectionMapping; map.needsUpdate=true;
+    const pmrem=new T.PMREMGenerator(renderer), target=pmrem.fromEquirectangular(map);
+    pmrem.dispose(); map.dispose(); return target;
+  }
+
+  function brushTexture(T) {
+    const size=256, bytes=new Uint8Array(size*size*4);
+    let seed=1057;
+    const random=()=>((seed=(1664525*seed+1013904223)>>>0)/4294967296);
+    for(let y=0;y<size;y++){
+      const stripe=213+random()*33;
+      let grain=0;
+      for(let x=0;x<size;x++){
+        grain=grain*.92+(random()-.5)*3;
+        const v=Math.round(stripe+grain);
+        bytes.set([v,v,v,255],(y*size+x)*4);
+      }
+    }
+    const tex=new T.DataTexture(bytes,size,size);
+    tex.wrapS=tex.wrapT=T.RepeatWrapping; tex.repeat.set(1/48,1/16);
+    tex.magFilter=T.LinearFilter;tex.minFilter=T.LinearMipMapLinearFilter;
+    tex.generateMipmaps=true; tex.needsUpdate=true;return tex;
+  }
+
+  function backdrop(T) {
+    const geo=new T.PlaneGeometry(2000,2000);
+    const mat=new T.ShaderMaterial({
+      uniforms:{lit:{value:0}},
+      vertexShader:'varying vec2 point; void main(){point=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader:`varying vec2 point;uniform float lit;
+        void main(){float r=length((point-vec2(-3.,4.))/vec2(60.,55.));
+          vec3 warm=mix(vec3(.89,.88,.86),vec3(.79,.77,.75),smoothstep(.0,1.3,r));
+          vec3 lamp=mix(vec3(1.,1.,.98),vec3(.77,.74,.71),smoothstep(.47,1.05,r));
+          gl_FragColor=vec4(mix(warm,lamp,lit),1.);}`
+    });
+    wall=new T.Mesh(geo,mat); wall.position.z=-26; scene.add(wall);
+    shadow=new T.Mesh(geo,new T.ShadowMaterial({opacity:.18,depthWrite:false}));
+    shadow.position.z=-25.95; shadow.receiveShadow=true;scene.add(shadow);
+  }
+
+  function supports3D() {
+    if(renderer)return true;
+    try {
+      const flags={antialias:true,alpha:false,powerPreference:'low-power'};
+      return !!(window.WebGLRenderingContext && (canvas.getContext('webgl2',flags)||canvas.getContext('webgl',flags)));
+    } catch {return false;}
+  }
+  function createScene() {
+    const T=window.THREE;
+    renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'low-power'});
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,2));
+    renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+    renderer.toneMapping=T.ACESFilmicToneMapping; renderer.toneMappingExposure=1.12;
+    scene=new T.Scene();scene.background=new T.Color(0xd8d4cd);
+    camera=new T.PerspectiveCamera(26,1,.5,1900);
+    scene.environment=studioMap(T).texture;
+    assembly=new T.Group();scene.add(assembly);
+    const grain=brushTexture(T);
+    steel=new T.MeshPhysicalMaterial({color:0xe4e5e6,metalness:1,roughness:.36,map:grain,roughnessMap:grain});
+    // A broad reflected horizontal studio panel, seen at a different angle
+    // across the face. The steel and rear lighting turn with the actual mesh.
+    steel.onBeforeCompile=shader=>{
+      shader.uniforms.backlit={get value(){return lightMix;}};
+      shader.fragmentShader='uniform float backlit;\n'+shader.fragmentShader;
+      shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+        vec3 sight=normalize(vViewPosition);
+        vec3 reflected=reflect(-sight,normal);
+        float band=smoothstep(-.16,.14,reflected.y);
+        float face=abs(normal.z);
+        outgoingLight*=mix(1.,mix(.43,1.5,band),face);
+        outgoingLight*=mix(1.,mix(.09,.24,band),backlit);
+        #include <opaque_fragment>`);
+    };
+    cutEdge=new T.MeshStandardMaterial({color:0x9b9792,metalness:.93,roughness:.43});
+    chainMetal=new T.MeshPhysicalMaterial({color:0xe9e9e9,metalness:1,roughness:.23});
+    scene.add(new T.HemisphereLight(0xffffff,0x645e57,.32));
+    function directional(color,intensity,x,y,z) {
+      const l=new T.DirectionalLight(color,intensity);
+      l.position.set(x,y,z);scene.add(l);return l;
+    }
+    directional(0xffffff,1.3,-30,40,50);
+    directional(0xffe2c4,1.35,-30,30,-40);
+    directional(0xdfe8ff,.9,30,-15,-40);
+    const key=directional(0xfff0de,2,50,34,90);
+    key.castShadow=true;key.shadow.mapSize.set(1024,1024);
+    Object.assign(key.shadow.camera,{left:-58,right:58,top:65,bottom:-65,near:1,far:240});
+    key.shadow.camera.updateProjectionMatrix();key.shadow.bias=-.00015;
+    backdrop(T);
+  }
+
+  function buildPlate(data) {
+    const T=window.THREE,{w,h}=data.geometry;
+    const paths=data.plateProfiles.map((p,i)=>{
+      const points=p.ring.map(([x,y])=>new T.Vector2(x-w/2,y-h/2));
+      return i ? new T.Path(points) : new T.Shape(points);
+    });
+    const [outline,...holes]=paths;outline.holes=holes;
+    // With a negative offset, the outermost bevel ring stays on the CAD
+    // boundary. The two bevels are included in the 1.2 mm total thickness.
+    const bevel=.025, depth=1.2-2*bevel;
+    const geometry=new T.ExtrudeGeometry(outline,{
+      depth,steps:1,bevelEnabled:true,bevelOffset:-bevel,bevelSize:bevel,bevelThickness:bevel,bevelSegments:1
+    });
+    geometry.translate(0,0,-depth/2);
+    const plate=new T.Mesh(geometry,[steel,cutEdge]);plate.castShadow=true;assembly.add(plate);
+
+    // BLANK supplies the physical mounting hole, including the right-hand
+    // hole of the landscape tag. Decorative CUT paths never anchor the chain.
+    const mount=data.plateProfiles.slice(1).find(p=>p.sourceLayer==='BLANK');
+    if(mount){
+      const b=bounds([mount.ring]);
+      addChain(T,b.x+b.w/2-w/2,b.y+b.h/2-h/2);
+    }
+  }
+
+  function addChain(T,x,y) {
+    const beads=[], links=[], up=new T.Vector3(0,1,0), pose=new T.Object3D();
+    // Two branches of one ball chain rise on opposite sides of the plate.
+    // The short connecting section passes through the CAD mounting hole.
+    const start=new T.Vector3(x,y,0);
+    for(const side of [-1,1]){
+      const elbow=new T.Vector3(x+side*.38,y+.18,side*1.35);
+      const end=new T.Vector3(x+side*15,y+82,side*2.4);
+      const path=new T.CurvePath();
+      path.add(new T.LineCurve3(start,elbow));path.add(new T.LineCurve3(elbow,end));
+      const length=path.getLength();let last=start;
+      for(let distance=1.7;distance<length;distance+=1.7){
+        const p=path.getPointAt(distance/length);
+        beads.push(p);links.push([last,p]);last=p;
+      }
+    }
+    beads.push(start);
+    const balls=new T.InstancedMesh(new T.SphereGeometry(sphereRadius,14,10),chainMetal,beads.length);
+    beads.forEach((p,i)=>{pose.position.copy(p);pose.updateMatrix();balls.setMatrixAt(i,pose.matrix);});
+    const rods=new T.InstancedMesh(new T.CylinderGeometry(.13,.13,1,8),chainMetal,links.length);
+    links.forEach(([a,b],i)=>{
+      const axis=new T.Vector3().subVectors(b,a);
+      pose.position.addVectors(a,b).multiplyScalar(.5);pose.scale.set(1,axis.length(),1);
+      pose.quaternion.setFromUnitVectors(up,axis.normalize());pose.updateMatrix();rods.setMatrixAt(i,pose.matrix);
+    });
+    for(const mesh of [balls,rods]){mesh.castShadow=true;assembly.add(mesh);}
+  }
+
+  function markControls() {
+    presets.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));
+    $('spin').setAttribute('aria-pressed',String(spin));
+  }
+  function wake() {
+    if(!frame && selection && flat.hasAttribute('hidden') && visible && !document.hidden)
+      frame=requestAnimationFrame(draw);
+  }
+  function draw(now) {
+    frame=0;
+    if(!selection || !visible || document.hidden || !renderer || !flat.hasAttribute('hidden'))return;
+    const dt=previousTime?Math.min((now-previousTime)/1000,.1):1/60;previousTime=now;
+    const gain=reducedMotion.matches?1:1-Math.exp(-dt*8);
+    if(spin && !pointers.size && now>resumeAt)targetYaw+=dt*.20;
+    yaw+=(targetYaw-yaw)*gain;elevation+=(targetElevation-elevation)*gain;
+    zoom+=(targetZoom-zoom)*gain;const lit=Number(view==='light');lightMix+=(lit-lightMix)*gain;
+    const {w,h}=selection.geometry;
+    const rect=canvas.getBoundingClientRect();
+    if(!rect.width || !rect.height)return;
+    if(width!==rect.width || height!==rect.height){
+      width=rect.width;height=rect.height;renderer.setSize(width,height,false);
+      camera.aspect=width/height;camera.updateProjectionMatrix();
+    }
+    // On compact screens the preset toolbar wraps. Fit the front view into
+    // the space between the gesture hint and the toolbar, with room for the chain.
+    const compact=height<520;
+    const top=Math.max(54,height*.14), bottom=height-toolbarHeight-24;
+    const fraction=compact ? clamp((bottom-top)/height,.28,.65) : .65;
+    const span=Math.max(h/fraction,w/(camera.aspect*.72));
+    const distance=span/(2*Math.tan(13*rad))/zoom;
+    const centerY=compact ? (top+bottom-height)*span/(2*height) : h*.035;
+    camera.position.set(0,centerY+distance*Math.sin(elevation),distance*Math.cos(elevation));
+    camera.lookAt(0,centerY,0);assembly.rotation.y=yaw;
+    wall.material.uniforms.lit.value=lightMix;shadow.material.opacity=.12*(1-lightMix);
+    renderer.render(scene,camera);
+    if(spin || Math.abs(targetYaw-yaw)+Math.abs(targetElevation-elevation)+Math.abs(targetZoom-zoom)+Math.abs(lit-lightMix)>.0001)wake();
+  }
+
+  function chooseView(id) {
+    if(!selection)return;
+    const [angle,pitch]=views[id];
+    targetYaw=yaw+Math.atan2(Math.sin(angle-yaw),Math.cos(angle-yaw));
+    targetElevation=pitch;view=id;spin=false;markControls();wake();
+  }
+  presets.forEach(b=>b.onclick=()=>chooseView(b.dataset.view));
+  $('spin').onclick=()=>{
+    spin=!spin;targetYaw=yaw;resumeAt=0;
+    if(spin)view=null;markControls();wake();
+  };
+  function pointerDistance(){const [a,b]=[...pointers.values()];return Math.hypot(a.x-b.x,a.y-b.y);}
+  canvas.onpointerdown=e=>{
+    if(!selection || (e.pointerType==='mouse' && e.button!==0))return;
+    canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pointers.size===2)pinch=pointerDistance();
+  };
+  canvas.onpointermove=e=>{
+    const old=pointers.get(e.pointerId);if(!old)return;
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pointers.size===1){
+      targetYaw+=(e.clientX-old.x)*.011;
+      targetElevation=clamp(targetElevation+(e.clientY-old.y)*.007,-1.23,1.23);
+      view=null;markControls();
+    }else if(pointers.size===2){
+      const next=pointerDistance();
+      if(pinch && next)targetZoom=clamp(targetZoom*next/pinch,.65,2.7);
+      pinch=next;
+    }
+    wake();
+  };
+  canvas.onlostpointercapture=canvas.onpointerup=canvas.onpointercancel=e=>{
+    pointers.delete(e.pointerId);resumeAt=performance.now()+700;wake();
+  };
+  canvas.addEventListener('wheel',e=>{
+    if(!selection)return;e.preventDefault();
+    const dy=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?height:1);
+    targetZoom=clamp(targetZoom*Math.exp(-dy*.0013),.65,2.7);wake();
+  },{passive:false});
+
+  function toggleExpanded(value) {
+    box.classList.toggle('expanded',value);
+    const label=value?'Свернуть 3D-модель':'Развернуть 3D-модель';
+    $('expandScene').setAttribute('aria-label',label);$('expandScene').title=label;
+    wake();
+  }
+  $('expandScene').onclick=()=>toggleExpanded(!box.classList.contains('expanded'));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleExpanded(false);});
+  new ResizeObserver(()=>{toolbarHeight=controls.offsetHeight;wake();}).observe(controls);
+  new ResizeObserver(wake).observe(canvas);
+  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible){previousTime=0;wake();}}).observe(box);
+  document.addEventListener('visibilitychange',()=>{previousTime=0;wake();});
+
+  function clear(){
+    window.JetonSoftware3D?.clear();
+    cancelAnimationFrame(frame);frame=0;previousTime=0;selection=null;pointers.clear();
+    if(assembly)for(const obj of [...assembly.children]){
+      assembly.remove(obj);obj.geometry.dispose();if(obj.isInstancedMesh)obj.dispose();
+    }
+  }
+  function flatView(data) {
+    canvas.hidden=true;controls.hidden=true;$('gestureHint').hidden=true;flat.removeAttribute('hidden');
+    const {w,h}=data.geometry;
+    flat.setAttribute('viewBox','0 0 '+w+' '+h);
+    flat.innerHTML='<path fill="#66717a" fill-rule="evenodd" transform="translate(0 '+h+') scale(1 -1)" d="'+shapePath(data.plateProfiles)+'"/>';
+    $('badge').textContent='Плоский вид · 3D недоступно';$('badge').hidden=false;
+  }
+  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(selection){const data=selection;clear();show(data);}});
+  canvas.addEventListener('webglcontextrestored',()=>{
+    if(selection){const data=selection;clear();show(data);}
+  });
+  function show(data) {
+    selection=data;
+    $('gestureHint').textContent=matchMedia('(pointer:coarse)').matches
+      ? 'Поворот пальцем · масштаб двумя пальцами'
+      : 'Потяните для поворота · колёсико для масштаба';
+    $('sceneSpec').textContent='Сталь · '+format(data.geometry.w)+' × '+format(data.geometry.h)+' мм';
+    if (document.body.classList.contains('photo-mode') || !supports3D()) {
+      canvas.hidden=true;controls.hidden=false;$('badge').hidden=true;$('gestureHint').hidden=false;
+      flat.removeAttribute('hidden');
+      $('gestureHint').textContent=matchMedia('(pointer:coarse)').matches ? 'Потяните пальцем для поворота' :
+        'Потяните для поворота · колёсико для масштаба';
+      JetonSoftware3D.show(data);
+      return;
+    }
+    try {
+      if(!renderer)createScene();
+      if(renderer.getContext().isContextLost())throw Error('WebGL');
+      buildPlate(data);
+      flat.setAttribute('hidden','');canvas.hidden=false;controls.hidden=false;$('badge').hidden=true;$('gestureHint').hidden=false;
+      view='front';yaw=targetYaw=0;elevation=targetElevation=.02;zoom=targetZoom=1;lightMix=0;
+      spin=!reducedMotion.matches;resumeAt=performance.now()+1600;markControls();wake();
+    } catch (error) {
+      canvas.hidden=true;controls.hidden=false;$('badge').hidden=true;$('gestureHint').hidden=false;
+      flat.setAttribute('hidden','');JetonSoftware3D.show(data);
+    }
+  }
+  return {show,clear};
+})();
+
+</script>
+<script src="custom-geometry.js"></script>
+<script src="custom-export.js"></script>
+<script src="custom-editor.js"></script>
+<script src="vector-svg.js"></script>
+<script src="jeton-composition.js"></script>
+<script src="jeton-ai-editor.js"></script>
+<script src="photo-vision.js"></script>
+<script src="photo-compose.js"></script>
+<script src="software-plate.js"></script>
+<script src="photo-editor.js"></script>
+<script src="studio.js"></script>
+<script>loadCatalog();</script>
+</body></html>

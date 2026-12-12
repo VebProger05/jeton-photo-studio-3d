@@ -1,0 +1,60 @@
+.photo-toggle {
+  width: 100%;
+  margin: 14px 0 0;
+  background: #e8eee8;
+  color: #224b43;
+  border-color: #baccc4;
+}
+
+.photo-mode {
+  --indigo: #214f44;
+  --deep: #163d34;
+  --tint: #e5eee9;
+  --well: #edf2ee;
+}
+
+.photo-mode .brand-mark rect { fill: #214f44; }
+.photo-mode .brand-mark path:nth-of-type(2) { stroke: #b6d2c4; }
+.photo-mode .catalog { background: #fcfdfc; }
+.photo-mode #flatPlate { display: none!important; }
+
+@media (min-width: 701px) {
+  .photo-mode .layout { grid-template-columns: minmax(255px, 300px) minmax(0, 1fr); }
+  .photo-mode .catalog { padding-inline: 20px; }
+}
+
+.photo-form { margin-top: 16px; }
+.photo-form > .custom-field { font-size: .9rem; }
+.photo-native-file { position: absolute; width: 1px!important; height: 1px; opacity: 0; pointer-events: none; }
+.photo-upload { min-height: 43px; border-style: dashed; background: #f3f7f4; color: #244e44; }
+.photo-upload .icon { width: 17px; height: 17px; }
+.photo-items { display: grid; gap: 6px; }
+.photo-item { display: grid; grid-template-columns: 39px minmax(0,1fr) 30px; gap: 6px; align-items: center; }
+.photo-item img { width: 39px; height: 38px; border-radius: 6px; object-fit: cover; background: #edf2ee; }
+.photo-item button { color: #546962; font-size: 1.14rem; min-height: 32px; border-radius: 5px; }
+.photo-item button:hover { background: #edf2ee; color: #213d34; }
+.photo-example { width: max-content; color: #285d4f; text-decoration: underline; font-size: .79rem; }
+.photo-form .custom-help { margin-top: 3px; }
+
+.photo-empty {
+  display: grid;
+  min-height: min(570px, 65svh);
+  align-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 25px;
+  border: 1px solid #d5ded7;
+  border-radius: 13px;
+  background: #fafcf9;
+  color: #243b34;
+  text-align: center;
+}
+
+.photo-empty .icon { width: 44px; height: 44px; color: #406b5c; }
+.photo-empty h2 { font-size: clamp(1.2rem, 3.2vw, 1.85rem); line-height: 1.23; letter-spacing: -.035em; }
+.photo-empty p { max-width: 430px; color: #4b6258; }
+
+@media (max-width: 700px) {
+  .photo-empty { min-height: 260px; }
+  .photo-mode .action-verb { display: none; }
+}
